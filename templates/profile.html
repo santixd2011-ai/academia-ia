@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Perfil · {{ mt.app_name }}{% endblock %}
+
+{% block content %}
+  <section class="card card-soft p-5">
+    <div class="flex items-center gap-4">
+      <img src="{{ character.avatar }}" alt="{{ character.name }}" class="h-20 w-20 shrink-0 rounded-[1.5rem] border-[3px] border-white object-cover shadow-lg" />
+      <div class="min-w-0">
+        <p class="text-[10px] font-extrabold uppercase tracking-[0.18em]" style="color: var(--brand-dark)">Tu perfil</p>
+        <h1 class="font-display truncate text-[24px] font-extrabold leading-tight" style="color: var(--ink)">{{ user.username }}</h1>
+        <p class="truncate text-[11px] font-bold" style="color: var(--muted)">{{ character.name }} · {{ character.role }}</p>
+        <span class="chip chip-brand mt-1.5">Nivel {{ level.level }} · {{ level.title }}</span>
+      </div>
+    </div>
+
+    <div class="mt-5">
+      <div class="flex justify-between text-[11px] font-bold" style="color: var(--muted)">
+        <span>Progreso de nivel</span>
+        <span>{{ level.current_xp }}/{{ level.needed_xp }} XP</span>
+      </div>
+      <div class="progress-track mt-2">
+        <div class="progress-fill" style="width: {{ level.percent }}%"></div>
+      </div>
+      <p class="mt-1.5 text-[10px] font-bold" style="color: var(--muted)">
+        {{ level.needed_xp - level.current_xp }} XP para el nivel {{ level.level + 1 }}
+      </p>
+    </div>
+  </section>
+
+  {# ---------- TU RUTA CON {{ mt.name|upper }} ---------- #}
+  <section class="mt-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5" aria-label="Tu ruta con {{ mt.name }}">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <p class="text-[10px] font-extrabold uppercase tracking-[0.18em]" style="color: var(--brand-dark)">Tu ruta con {{ mt.name }}</p>
+        <h2 class="font-display text-sm font-extrabold" style="color: var(--ink)">{{ stats.completed_count }}/{{ stats.total_lessons }} niveles · {{ stats.total_challenges }} retos</h2>
+      </div>
+      <span class="font-display text-[20px] font-extrabold" style="color: var(--brand-dark);">{{ stats.progress_percent }}%</span>
+    </div>
+    <div class="mt-2.5 h-3 w-full overflow-hidden rounded-full" style="background: var(--soft);" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ stats.progress_percent }}">
+      <div class="h-full rounded-full transition-all duration-700" style="width: {{ stats.progress_percent }}%; background: var(--brand);"></div>
+    </div>
+    <p class="mt-2 text-[10px] font-semibold" style="color: var(--muted);">{{ character.day_to_day[0] if character.day_to_day else character.tagline }}</p>
+  </section>
+
+  {# ---------- PUNTAJE · PRECISIÓN · MEDIA ---------- #}
+  <section class="mt-3 grid grid-cols-3 gap-2.5" aria-label="Puntuación y media">
+    <div class="card p-3 text-center">
+      <i class="fa-solid fa-bullseye text-lg" style="color: #f97316" aria-hidden="true"></i>
+      <p class="font-display mt-1 text-xl font-extrabold" style="color: var(--ink)">{{ stats.score }}</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Aciertos</p>
+    </div>
+    <div class="card p-3 text-center">
+      <i class="fa-solid fa-chart-line text-lg" style="color: #eab308" aria-hidden="true"></i>
+      <p class="font-display mt-1 text-xl font-extrabold" style="color: var(--ink)">{{ stats.accuracy }}%</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Precisión</p>
+    </div>
+    <div class="card p-3 text-center">
+      <i class="fa-solid fa-star text-lg" style="color: #a855f7" aria-hidden="true"></i>
+      <p class="font-display mt-1 text-xl font-extrabold" style="color: var(--ink)">{{ stats.avg_xp }}</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Media XP</p>
+    </div>
+  </section>
+
+  <section class="mt-3 grid grid-cols-3 gap-2.5">
+    <div class="card p-3 text-center">
+      <i class="fa-solid fa-fire text-lg" style="color: #f97316" aria-hidden="true"></i>
+      <p class="font-display mt-1 text-xl font-extrabold" style="color: var(--ink)">{{ user.streak }}</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Racha</p>
+    </div>
+    <div class="card p-3 text-center">
+      <i class="fa-solid fa-bolt text-lg" style="color: #eab308" aria-hidden="true"></i>
+      <p class="font-display mt-1 text-xl font-extrabold" style="color: var(--ink)">{{ user.xp }}</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">XP</p>
+    </div>
+    <div class="card p-3 text-center">
+      <i class="fa-solid fa-heart text-lg" style="color: #f43f5e" aria-hidden="true"></i>
+      <p class="font-display mt-1 text-xl font-extrabold" style="color: var(--ink)">{{ user.lives }}</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Vidas</p>
+    </div>
+  </section>
+
+  {% set raw_goal = (today_done / user.daily_goal * 100) | round | int %}
+  {% set goal_percent = 100 if raw_goal > 100 else raw_goal %}
+  <section class="card mt-3 flex items-center gap-3 p-4">
+    <div class="goal-ring shrink-0" style="--goal: {{ goal_percent }}">{{ today_done }}/{{ user.daily_goal }}</div>
+    <div class="min-w-0 flex-1">
+      <p class="font-display text-sm font-extrabold" style="color: var(--ink)">Meta diaria</p>
+      <p class="text-[11px] font-semibold leading-snug" style="color: var(--muted)">
+        Tu plan es completar {{ user.daily_goal }} nivel{% if user.daily_goal != 1 %}es{% endif %} al día.
+      </p>
+    </div>
+    <a href="/onboarding?edit=1" class="btn btn-white shrink-0 px-3 text-xs">Ajustar</a>
+  </section>
+
+  {# ---------- TU COMPAÑERO ---------- #}
+  <section class="card mt-4 p-4">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <p class="font-display text-sm font-extrabold" style="color: var(--ink)">Tu compañero {{ mt.name }}</p>
+        <p class="text-[11px] font-semibold" style="color: var(--muted)">{{ mt.name }} enseña {{ mt.domain.lower() }}</p>
+      </div>
+      <a href="/characters" class="chip chip-brand shrink-0">Cambiar</a>
+    </div>
+
+    <div class="mt-3 grid grid-cols-7 gap-1.5">
+      {% for mate in characters %}
+        <a href="/characters" class="rounded-2xl border-2 p-0.5 transition {% if mate.id == character.id %}border-[var(--brand)]{% else %}border-transparent hover:border-[var(--soft)]{% endif %}" title="{{ mate.name }}">
+          <img src="{{ mate.avatar }}" alt="{{ mate.name }}" class="char-avatar-sm mx-auto" />
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="mt-5">
+    <div class="mb-3 flex items-center justify-between">
+      <h2 class="font-display text-[17px] font-extrabold" style="color: var(--ink)">Logros</h2>
+      <span class="text-[10px] font-bold" style="color: var(--muted)">{{ completed_count }}/{{ total_lessons }} lecciones</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      {% for achievement in achievements %}
+        <div
+          class="card p-4"
+          {% if achievement.unlocked %}style="background: #f0fdf4; border-color: #bbf7d0;"{% else %}style="background: #f8fafc;"{% endif %}
+        >
+          <span class="grid h-10 w-10 place-items-center rounded-xl text-white" style="background: {% if achievement.unlocked %}#22c55e{% else %}#cbd5e1{% endif %}">
+            <i class="fa-solid {{ achievement.icon }}" aria-hidden="true"></i>
+          </span>
+          <p class="font-display mt-3 text-xs font-extrabold" style="color: {% if achievement.unlocked %}#166534{% else %}var(--ink){% endif %}">{{ achievement.name }}</p>
+          <p class="mt-0.5 text-[10px] font-bold" style="color: {% if achievement.unlocked %}#15803d{% else %}var(--muted){% endif %}">
+            {% if achievement.unlocked %}Desbloqueado{% else %}Bloqueado{% endif %}
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card mt-4 p-4">
+    <h2 class="font-display text-sm font-extrabold" style="color: var(--ink)">Cómo funciona</h2>
+    <ul class="mt-3 space-y-2 text-[11px] font-semibold leading-relaxed" style="color: var(--muted)">
+      <li><i class="fa-solid fa-check mr-2" style="color: var(--brand)" aria-hidden="true"></i> Cada reto acertado suma 10 XP.</li>
+      <li><i class="fa-solid fa-check mr-2" style="color: var(--brand)" aria-hidden="true"></i> Cada respuesta incorrecta cuesta 1 vida.</li>
+      <li><i class="fa-solid fa-check mr-2" style="color: var(--brand)" aria-hidden="true"></i> Completa un nivel para desbloquear el siguiente.</li>
+      <li><i class="fa-solid fa-check mr-2" style="color: var(--brand)" aria-hidden="true"></i> Cada animalito tiene su propia ruta y enseñanza.</li>
+      <li><i class="fa-solid fa-check mr-2" style="color: var(--brand)" aria-hidden="true"></i> Visita la app a diario para mantener tu racha.</li>
+    </ul>
+  </section>
+
+  <a href="/levels" class="btn btn-primary mt-4 w-full">
+    <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Ver todos los niveles
+  </a>
+{% endblock %}

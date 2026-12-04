@@ -1,0 +1,114 @@
+{# ============================================================
+   Escenario del reto: mentor + fase de enseñanza + micro-reto.
+   Se renderiza en el servidor para la carga inicial y también
+   como fragmento HTML para la navegación sin recarga.
+   ============================================================ #}
+
+{# Mentor + globo #}
+<div class="grid grid-cols-[auto_1fr] items-start gap-3">
+  <div id="lesson-mentor" class="animate-idle grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br {{ mt.gradient }} text-3xl ring-2 ring-white shadow" data-mentor-idle aria-hidden="true">{{ mentor_emoji }}</div>
+  <div class="relative rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-black/5">
+    <span class="absolute -left-1.5 top-5 h-3 w-3 rotate-45 bg-white ring-1 ring-black/5" aria-hidden="true"></span>
+    <p class="text-[10px] font-extrabold uppercase tracking-wide" style="color: var(--brand);">{{ mentor.name }} · {{ mentor_theme.domain }}</p>
+    <p id="mentor-says" class="font-display mt-0.5 text-[15px] font-bold leading-snug text-slate-800">{{ mentor.name }} te enseña antes de preguntar. Luego te toca a ti.</p>
+  </div>
+</div>
+
+{# ---------- FASE 1 · ENSEÑANZA ---------- #}
+{% if show_teach and lesson.teach %}
+<section id="teach-panel" class="mt-4 space-y-3" aria-label="Lección">
+  <div class="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
+    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide" style="background: var(--soft); color: var(--brand-dark);">
+      <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Primero aprendemos
+    </span>
+    <h1 class="font-display mt-2 text-[22px] font-extrabold leading-tight text-slate-800">{{ lesson.title }}</h1>
+    <p class="mt-1 text-[12px] font-semibold text-slate-500">{{ lesson.description }}</p>
+
+    {% if lesson.teach.hook %}
+      <p class="mt-3 rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug" style="background: var(--soft); color: var(--brand-dark);">
+        {{ lesson.teach.hook }}
+      </p>
+    {% endif %}
+
+    {% if lesson.teach.concept %}
+      <p class="mt-3 text-[13px] font-semibold leading-relaxed text-slate-600">{{ lesson.teach.concept }}</p>
+    {% endif %}
+
+    {% if lesson.teach.steps %}
+      <ol class="mt-3 space-y-2">
+        {% for step in lesson.teach.steps %}
+          <li class="flex items-start gap-2 text-[13px] font-semibold text-slate-700">
+            <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-extrabold text-white" style="background: var(--brand);">{{ loop.index }}</span>
+            <span>{{ step }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+
+    {% if lesson.teach.example %}
+      <div class="mt-3 overflow-x-auto rounded-2xl bg-slate-900 px-3 py-2.5 font-mono text-[11.5px] leading-relaxed text-emerald-200">
+        <pre class="whitespace-pre-wrap break-words">{{ lesson.teach.example }}</pre>
+      </div>
+    {% endif %}
+
+    {% if lesson.teach.terms %}
+      <div class="mt-3 grid gap-2">
+        {% for term in lesson.teach.terms %}
+          <div class="rounded-xl border border-black/5 bg-slate-50 px-3 py-2">
+            <p class="font-mono text-[11px] font-bold" style="color: var(--brand-dark);">{{ term.term }}</p>
+            <p class="text-[11.5px] font-semibold text-slate-600">{{ term.def }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if lesson.teach.mentor_line %}
+      <p class="mt-3 text-[12px] font-extrabold italic" style="color: var(--brand-dark);">“{{ lesson.teach.mentor_line }}”</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# ---------- FASE 2 · RETO ---------- #}
+<section id="challenge-panel" class="mt-4 {% if show_teach and lesson.teach %}hidden{% endif %}" aria-label="Micro-reto">
+  <div class="mb-2 flex items-center gap-2">
+    <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide
+      {% if challenge.difficulty == 'Fácil' %}bg-emerald-100 text-emerald-700{% elif challenge.difficulty == 'Medio' %}bg-amber-100 text-amber-700{% else %}bg-rose-100 text-rose-700{% endif %}">
+      {{ challenge.difficulty }}
+    </span>
+    <span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">Reto {{ challenge_index }} de {{ challenge_count }}</span>
+  </div>
+
+  <p id="challenge-prompt" class="font-display text-[17px] font-extrabold leading-snug text-slate-800">{{ challenge.prompt }}</p>
+
+  {% if challenge.content.code %}
+    <div id="question-card" class="mt-3 rounded-2xl bg-slate-900 p-3.5 font-mono text-[12px] leading-relaxed text-slate-100 shadow-inner ring-1 ring-slate-800">
+      <pre class="whitespace-pre-wrap break-words">{{ challenge.content.code }}</pre>
+    </div>
+  {% elif challenge.content.example_prompt %}
+    <div id="question-card" class="mt-3 rounded-2xl bg-slate-900 p-3.5 font-mono text-[12px] leading-relaxed text-slate-100 shadow-inner ring-1 ring-slate-800">
+      <pre class="whitespace-pre-wrap break-words">{{ challenge.content.example_prompt }}</pre>
+    </div>
+  {% elif challenge.content.terminal or challenge.content.command %}
+    <div id="question-card" class="mt-3 rounded-2xl bg-slate-900 p-3.5 font-mono text-[12px] leading-relaxed text-slate-100 shadow-inner ring-1 ring-slate-800">
+      <p class="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">Objetivo</p>
+      <pre class="whitespace-pre-wrap break-words text-emerald-300">{{ challenge.content.terminal or challenge.content.command }}</pre>
+    </div>
+  {% else %}
+    <div id="question-card" class="hidden"></div>
+  {% endif %}
+
+  {% if challenge.content.instruction %}
+    <p class="mt-3 text-[11.5px] font-bold text-slate-500">{{ challenge.content.instruction }}</p>
+  {% endif %}
+
+  {# Aquí JS construye el widget del tipo de reto #}
+  <div id="interaction" class="mt-3 space-y-3"></div>
+
+  {% if challenge.hint %}
+    <details class="mt-3 rounded-2xl px-3 py-2 text-[12px] font-semibold ring-1" style="background: var(--soft); color: var(--brand-dark); border-color: var(--line);">
+      <summary class="cursor-pointer select-none font-extrabold">💡 Pista</summary>
+      <p class="mt-1.5">{{ challenge.hint }}</p>
+    </details>
+  {% endif %}
+</section>

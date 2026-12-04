@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html
+  lang="es"
+  style="--brand: {{ character.palette.primary }}; --brand-dark: {{ character.palette.dark }}; --accent: {{ character.palette.accent }}; --bg: {{ character.palette.bg }}; --soft: {{ character.palette.soft }}; --ink: {{ character.palette.ink }}; --muted: {{ character.palette.muted }}; --line: {{ character.palette.line }};"
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="{{ character.palette.primary }}" />
+  <title>Bienvenido | {{ character.app_name }}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+
+<body class="antialiased">
+  <div class="onb-shell px-4 py-4">
+    <div class="mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-[480px] flex-col">
+
+      <header class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-white">
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/20">
+            <i class="fa-solid fa-brain" aria-hidden="true"></i>
+          </span>
+          <span class="font-display text-lg font-extrabold tracking-tight">{{ character.app_name }}</span>
+        </div>
+        <span id="step-counter" class="rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white">
+          Paso 1 de 5
+        </span>
+      </header>
+
+      <div class="onb-progress mt-4">
+        <div id="onb-progress-bar" style="width: 20%"></div>
+      </div>
+
+      <div class="onb-card mt-4 flex flex-1 flex-col overflow-hidden p-5">
+        <div id="steps" class="min-h-0 flex-1 overflow-y-auto pr-1">
+
+          <!-- PASO 0 · Bienvenida -->
+          <section class="onb-step" data-step="0">
+            <div class="relative mx-auto grid h-40 w-40 place-items-center rounded-full" style="background: radial-gradient(circle, color-mix(in srgb, var(--soft) 85%, #fff) 0%, transparent 70%);">
+              <img src="{{ character.avatar }}" alt="{{ character.name }}" class="js-mascot onb-mascot h-36 w-36 rounded-[2rem] border-[3px] border-white object-cover shadow-xl" />
+            </div>
+            <p class="mt-4 text-center text-[10px] font-extrabold uppercase tracking-[0.2em]" style="color: var(--brand-dark)">
+              {% if edit %}Ajusta tu experiencia{% else %}Tu academia personalizada{% endif %}
+            </p>
+            <h1 class="font-display mt-1 text-center text-[27px] font-extrabold leading-tight" style="color: var(--ink)">
+              Aprende IA jugando
+            </h1>
+            <p class="mx-auto mt-1 max-w-[19rem] text-center text-xs font-semibold leading-relaxed" style="color: var(--muted)">
+              Retos cortos, XP, rachas y siete compañeros que cambian los colores de toda tu academia.
+            </p>
+
+            <div class="mt-5 space-y-2">
+              <div class="flex items-center gap-3 rounded-2xl p-3" style="background: color-mix(in srgb, var(--soft) 45%, #fff)">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white" style="background: var(--brand)"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+                <p class="text-[11px] font-bold" style="color: var(--ink)">Gana 10 XP por cada reto superado.</p>
+              </div>
+              <div class="flex items-center gap-3 rounded-2xl p-3" style="background: color-mix(in srgb, var(--soft) 45%, #fff)">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white" style="background: var(--accent)"><i class="fa-solid fa-fire" aria-hidden="true"></i></span>
+                <p class="text-[11px] font-bold" style="color: var(--ink)">Mantén tu racha y desbloquea logros.</p>
+              </div>
+              <div class="flex items-center gap-3 rounded-2xl p-3" style="background: color-mix(in srgb, var(--soft) 45%, #fff)">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white" style="background: var(--brand-dark)"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
+                <p class="text-[11px] font-bold" style="color: var(--ink)">Tu compañero elige la paleta de la app.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- PASO 1 · Edad -->
+          <section class="onb-step" data-step="1" hidden>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.2em]" style="color: var(--brand-dark)">Paso 2</p>
+            <h1 class="font-display mt-1 text-[25px] font-extrabold leading-tight" style="color: var(--ink)">¿Cuántos años tienes?</h1>
+            <p class="mt-1 text-xs font-semibold leading-relaxed" style="color: var(--muted)">
+              Adaptamos el tono de las explicaciones a tu edad.
+            </p>
+
+            <div class="mt-4 grid grid-cols-2 gap-2.5">
+              {% set ages = [("6-8", "6 a 8", "Primeros pasos", "🌱"), ("9-11", "9 a 11", "Explorador", "🚀"), ("12-14", "12 a 14", "Constructor", "🛠️"), ("15+", "15 o más", "Modo pro", "🎯")] %}
+              {% for value, label, hint, emoji in ages %}
+                <button type="button" class="onb-option" data-age="{{ value }}" aria-pressed="{{ 'true' if user.age_group == value else 'false' }}">
+                  <span class="text-xl" aria-hidden="true">{{ emoji }}</span>
+                  <span class="min-w-0">
+                    <span class="font-display block text-sm font-extrabold" style="color: var(--ink)">{{ label }}</span>
+                    <span class="block text-[10px] font-semibold" style="color: var(--muted)">{{ hint }}</span>
+                  </span>
+                </button>
+              {% endfor %}
+            </div>
+          </section>
+
+          <!-- PASO 2 · Personaje -->
+          <section class="onb-step" data-step="2" hidden>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.2em]" style="color: var(--brand-dark)">Paso 3</p>
+            <h1 class="font-display mt-1 text-[25px] font-extrabold leading-tight" style="color: var(--ink)">Elige tu compañero</h1>
+            <p class="mt-1 text-xs font-semibold leading-relaxed" style="color: var(--muted)">
+              Toca uno y mira cómo cambia la paleta al instante.
+            </p>
+
+            <div class="mt-3 rounded-2xl p-3" style="background: color-mix(in srgb, var(--soft) 55%, #fff); border: 2px solid color-mix(in srgb, var(--brand) 16%, #fff);">
+              <p id="char-preview-name" class="font-display text-sm font-extrabold" style="color: var(--ink)">{{ character.name }}</p>
+              <p id="char-preview-domain" class="text-[9px] font-extrabold uppercase tracking-wider" style="color: var(--brand-dark)">{{ character.domain }}</p>
+              <p id="char-preview-route" class="text-[9px] font-semibold leading-snug" style="color: var(--muted)">3 etapas · 6 niveles</p>
+              <p id="char-preview-tagline" class="text-[10px] font-semibold leading-snug" style="color: var(--muted)">{{ character.tagline }}</p>
+            </div>
+
+            <div class="mt-3 grid grid-cols-2 gap-2.5">
+              {% for mate in characters %}
+                <button type="button" class="onb-choice" data-character="{{ mate.id }}" aria-pressed="{{ 'true' if mate.id == character.id else 'false' }}">
+                  <img src="{{ mate.avatar }}" alt="{{ mate.name }}" class="mx-auto h-16 w-16 rounded-2xl border-2 border-white object-cover shadow" />
+                  <span class="font-display mt-1.5 block text-[15px] font-extrabold leading-tight" style="color: var(--ink)">{{ mate.name }}</span>
+                  <span class="block text-[9px] font-bold leading-tight" style="color: var(--brand-dark)">{{ mate.role }}</span>
+                  <span class="mt-0.5 line-clamp-2 block text-[8px] font-semibold leading-tight" style="color: var(--muted)">{{ mate.domain }}</span>
+                </button>
+              {% endfor %}
+            </div>
+          </section>
+
+          <!-- PASO 3 · Plan -->
+          <section class="onb-step" data-step="3" hidden>
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.2em]" style="color: var(--brand-dark)">Paso 4</p>
+            <h1 class="font-display mt-1 text-[25px] font-extrabold leading-tight" style="color: var(--ink)">Elige tu ritmo</h1>
+            <p class="mt-1 text-xs font-semibold leading-relaxed" style="color: var(--muted)">
+              Es tu meta diaria. Puedes cambiarla cuando quieras.
+            </p>
+
+            <div class="mt-4 space-y-2.5">
+              {% set plans = [("1", "Relajado", "1 nivel al día", "Perfecto para empezar sin prisa.", "fa-leaf"), ("2", "Constante", "2 niveles al día", "El ritmo recomendado para avanzar.", "fa-bolt"), ("3", "Intensivo", "3 niveles al día", "Para dominar la IA más rápido.", "fa-rocket")] %}
+              {% for value, name, goal, hint, icon in plans %}
+                <button type="button" class="onb-option" data-goal="{{ value }}" aria-pressed="{{ 'true' if user.daily_goal == value|int else 'false' }}">
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" style="background: var(--brand)">
+                    <i class="fa-solid {{ icon }}" aria-hidden="true"></i>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="font-display block text-sm font-extrabold" style="color: var(--ink)">{{ name }}</span>
+                    <span class="block text-[10px] font-semibold" style="color: var(--muted)">{{ goal }} · {{ hint }}</span>
+                  </span>
+                  <span class="chip chip-brand shrink-0">{{ value }}×</span>
+                </button>
+              {% endfor %}
+            </div>
+          </section>
+
+          <!-- PASO 4 · Listo -->
+          <section class="onb-step" data-step="4" hidden>
+            <div class="relative mx-auto grid h-36 w-36 place-items-center rounded-full" style="background: radial-gradient(circle, color-mix(in srgb, var(--soft) 85%, #fff) 0%, transparent 70%);">
+              <img src="{{ character.avatar }}" alt="{{ character.name }}" class="js-mascot onb-mascot h-32 w-32 rounded-[1.8rem] border-[3px] border-white object-cover shadow-xl" />
+            </div>
+            <p class="mt-4 text-center text-[10px] font-extrabold uppercase tracking-[0.2em]" style="color: var(--brand-dark)">Todo listo</p>
+            <h1 class="font-display mt-1 text-center text-[27px] font-extrabold leading-tight" style="color: var(--ink)">
+              {% if edit %}¡Cambios guardados!{% else %}¡Bienvenido, {{ user.username }}!{% endif %}
+            </h1>
+            <p class="mx-auto mt-1 max-w-[19rem] text-center text-xs font-semibold leading-relaxed" style="color: var(--muted)">
+              {% if edit %}Revisa tu resumen y guarda para volver a tu perfil.{% else %}Tu academia ya tiene colores, compañero y meta diaria.{% endif %}
+            </p>
+
+            <div class="mt-5 space-y-2">
+              <div class="flex items-center justify-between rounded-2xl px-3.5 py-3" style="background: color-mix(in srgb, var(--soft) 45%, #fff)">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--muted)">Compañero</span>
+                <span id="ready-character" class="font-display text-sm font-extrabold" style="color: var(--ink)">{{ character.name }}</span>
+              </div>
+              <div class="flex items-center justify-between rounded-2xl px-3.5 py-3" style="background: color-mix(in srgb, var(--soft) 45%, #fff)">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--muted)">Edad</span>
+                <span id="ready-age" class="font-display text-sm font-extrabold" style="color: var(--ink)">{{ user.age_group }}</span>
+              </div>
+              <div class="flex items-center justify-between rounded-2xl px-3.5 py-3" style="background: color-mix(in srgb, var(--soft) 45%, #fff)">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--muted)">Meta diaria</span>
+                <span id="ready-goal" class="font-display text-sm font-extrabold" style="color: var(--ink)">{{ user.daily_goal }} niveles</span>
+              </div>
+            </div>
+          </section>
+
+          <p id="onb-error" class="mt-3 hidden rounded-2xl border-2 p-3 text-[11px] font-bold feedback-error" role="alert"></p>
+        </div>
+
+        <div class="mt-4 flex gap-2.5 border-t pt-4" style="border-color: #eef2f7">
+          <button id="onb-back" type="button" class="btn btn-white hidden flex-1 text-sm">Atrás</button>
+          <button id="onb-next" type="button" class="btn btn-primary flex-[1.8] text-sm">Empezar</button>
+        </div>
+      </div>
+
+      <p class="mt-3 text-center text-[10px] font-semibold text-white/70">
+        <i class="fa-solid fa-shield-heart mr-1" aria-hidden="true"></i> Sin registro. Tu progreso se guarda en este equipo.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CHARACTERS = {{ characters | tojson }};
+      const ROUTES = {{ routes | tojson }};
+      const EDIT_MODE = {{ edit | tojson }};
+      const CURRENT_ID = {{ character.id | tojson }};
+      const USER_AGE = {{ user.age_group | tojson }};
+      const USER_GOAL = {{ user.daily_goal | tojson }};
+      const TOTAL_STEPS = 5;
+
+      const AGE_LABELS = { "6-8": "6 a 8 años", "9-11": "9 a 11 años", "12-14": "12 a 14 años", "15+": "15 años o más" };
+      const GOAL_LABELS = { 1: "1 nivel al día", 2: "2 niveles al día", 3: "3 niveles al día" };
+
+      const state = {
+        step: EDIT_MODE ? 2 : 0,
+        character: CURRENT_ID,
+        age: USER_AGE,
+        goal: Number(USER_GOAL) || 2
+      };
+
+      const steps = Array.from(document.querySelectorAll(".onb-step"));
+      const counter = document.getElementById("step-counter");
+      const bar = document.getElementById("onb-progress-bar");
+      const backButton = document.getElementById("onb-back");
+      const nextButton = document.getElementById("onb-next");
+      const errorBox = document.getElementById("onb-error");
+      const scroller = document.getElementById("steps");
+      const previewName = document.getElementById("char-preview-name");
+      const previewDomain = document.getElementById("char-preview-domain");
+      const previewRoute = document.getElementById("char-preview-route");
+      const previewTagline = document.getElementById("char-preview-tagline");
+      const readyCharacter = document.getElementById("ready-character");
+      const readyAge = document.getElementById("ready-age");
+      const readyGoal = document.getElementById("ready-goal");
+
+      function findCharacter(id) {
+        return CHARACTERS.find(function (item) { return item.id === id; }) || CHARACTERS[0];
+      }
+
+      function findRoute(id) {
+        return ROUTES.find(function (item) { return item.id === id; }) || ROUTES[0];
+      }
+
+      function applyTheme(id) {
+        const mate = findCharacter(id);
+        const route = findRoute(id);
+        const palette = mate.palette;
+        const root = document.documentElement;
+        root.style.setProperty("--brand", palette.primary);
+        root.style.setProperty("--brand-dark", palette.dark);
+        root.style.setProperty("--accent", palette.accent);
+        root.style.setProperty("--bg", palette.bg);
+        root.style.setProperty("--soft", palette.soft);
+        root.style.setProperty("--ink", palette.ink);
+        root.style.setProperty("--muted", palette.muted);
+        root.style.setProperty("--line", palette.line);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", palette.primary);
+        document.querySelectorAll(".js-mascot").forEach(function (image) {
+          image.src = mate.avatar;
+          image.alt = mate.name;
+        });
+        previewName.textContent = mate.name;
+        if (previewDomain) previewDomain.textContent = mate.domain || "";
+        if (previewRoute) previewRoute.textContent = route.stages.length + " etapas · " + route.total_lessons + " niveles";
+        previewTagline.textContent = mate.tagline;
+      }
+
+      function render() {
+        steps.forEach(function (section) {
+          section.hidden = Number(section.dataset.step) !== state.step;
+        });
+
+        counter.textContent = "Paso " + (state.step + 1) + " de " + TOTAL_STEPS;
+        bar.style.width = Math.round(((state.step + 1) / TOTAL_STEPS) * 100) + "%";
+        backButton.classList.toggle("hidden", state.step === 0);
+
+        if (state.step === 0) {
+          nextButton.textContent = EDIT_MODE ? "Revisar mis ajustes" : "Empezar";
+        } else if (state.step === 4) {
+          nextButton.textContent = EDIT_MODE ? "Guardar cambios" : "Entrar a mi ruta";
+        } else {
+          nextButton.textContent = "Continuar";
+        }
+
+        document.querySelectorAll("[data-age]").forEach(function (button) {
+          const selected = button.dataset.age === state.age;
+          button.classList.toggle("selected", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+
+        document.querySelectorAll("[data-character]").forEach(function (button) {
+          const selected = button.dataset.character === state.character;
+          button.classList.toggle("selected", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+
+        document.querySelectorAll("[data-goal]").forEach(function (button) {
+          const selected = Number(button.dataset.goal) === state.goal;
+          button.classList.toggle("selected", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+
+        const mate = findCharacter(state.character);
+        readyCharacter.textContent = mate.name;
+        readyAge.textContent = AGE_LABELS[state.age] || state.age;
+        readyGoal.textContent = GOAL_LABELS[state.goal] || (state.goal + " niveles al día");
+
+        if (scroller) scroller.scrollTop = 0;
+      }
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.remove("hidden");
+      }
+
+      function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.add("hidden");
+      }
+
+      document.querySelectorAll("[data-age]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.age = button.dataset.age;
+          clearError();
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-character]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.character = button.dataset.character;
+          applyTheme(state.character);
+          clearError();
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-goal]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          state.goal = Number(button.dataset.goal);
+          clearError();
+          render();
+        });
+      });
+
+      backButton.addEventListener("click", function () {
+        if (state.step > 0) {
+          state.step -= 1;
+          clearError();
+          render();
+        }
+      });
+
+      async function finish() {
+        nextButton.disabled = true;
+        nextButton.textContent = "Guardando...";
+
+        try {
+          const response = await fetch("/api/onboarding", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              character: state.character,
+              age_group: state.age,
+              daily_goal: state.goal,
+              edit: EDIT_MODE
+            })
+          });
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            showError(data.message || "No se pudieron guardar tus ajustes.");
+            nextButton.disabled = false;
+            nextButton.textContent = EDIT_MODE ? "Guardar cambios" : "Entrar a mi ruta";
+            return;
+          }
+
+          window.location.href = data.redirect || "/";
+        } catch (error) {
+          showError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
+          nextButton.disabled = false;
+          nextButton.textContent = EDIT_MODE ? "Guardar cambios" : "Entrar a mi ruta";
+        }
+      }
+
+      nextButton.addEventListener("click", function () {
+        if (state.step < TOTAL_STEPS - 1) {
+          state.step += 1;
+          clearError();
+          render();
+          return;
+        }
+        finish();
+      });
+
+      applyTheme(state.character);
+      render();
+    })();
+  </script>
+</body>
+</html>

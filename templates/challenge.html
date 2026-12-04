@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+{% set mt = mentor_theme %}
+<html lang="es" style="--brand: {{ mt.palette.primary }}; --brand-dark: {{ mt.palette.dark }}; --accent: {{ mt.palette.accent }}; --bg: {{ mt.palette.bg }}; --soft: {{ mt.palette.soft }}; --ink: {{ mt.palette.ink }}; --muted: {{ mt.palette.muted }}; --line: {{ mt.palette.line }};">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="{{ mt.palette.primary }}" />
+  <title>{{ mt.app_name }} · Nivel {{ lesson.level_number }} · {{ lesson.title }}</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: "Nunito", system-ui, sans-serif; }
+    .font-display { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; }
+    .font-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+    @keyframes shake { 10%,90% { transform: translateX(-1px);} 20%,80% { transform: translateX(2px);} 30%,50%,70% { transform: translateX(-4px);} 40%,60% { transform: translateX(4px);} }
+    .shake-anim { animation: shake .5s ease; }
+
+    @keyframes idle { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.035); } }
+    .animate-idle { animation: idle 2.4s ease-in-out infinite; transform-origin: 50% 85%; }
+
+    @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    .pop { animation: pop .42s ease; }
+
+    @keyframes floatUp { 0% { opacity: 0; transform: translateY(8px) scale(.9); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-38px) scale(1.1); } }
+    .float-xp { animation: floatUp 1.1s ease forwards; }
+
+    .progress-3d { box-shadow: inset 0 2px 3px rgba(255,255,255,.45), inset 0 -3px 4px rgba(0,0,0,.18); }
+    .track-3d { box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
+
+    .btn-3d { border-bottom-width: 4px; transition: transform .08s ease, border-bottom-width .08s ease, background .15s ease; }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 0; }
+    .btn-3d:disabled { opacity: .55; }
+
+    .token { transition: transform .12s ease, background .12s ease, border-color .12s ease; }
+    .token:active { transform: scale(.96); }
+
+    .choice.selected { border-color: var(--brand); background: var(--soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 28%, transparent); }
+
+    .blank {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 4.5rem; padding: .1rem .45rem; margin: 0 .1rem;
+      border-bottom: 3px dashed var(--brand); border-radius: .4rem;
+      background: color-mix(in srgb, var(--brand) 10%, white);
+      font-weight: 800; color: var(--brand-dark); vertical-align: baseline;
+    }
+    .blank.filled { border-bottom-style: solid; background: var(--soft); }
+
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shake-anim, .animate-idle, .pop, .float-xp { animation: none !important; }
+    }
+  </style>
+</head>
+
+<body class="antialiased" style="background: var(--bg); color: var(--ink);">
+  <div class="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden" style="background: var(--bg);">
+
+    {# ===================== TOP BAR + HUD ===================== #}
+    <header class="z-30 flex items-center gap-2 px-4 pb-2 pt-4" style="background: color-mix(in srgb, var(--bg) 88%, white);">
+      <a href="/map" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl text-[var(--muted)] transition hover:bg-black/5 active:translate-y-0.5" aria-label="Salir al mapa">
+        <i class="fa-solid fa-xmark text-2xl" aria-hidden="true"></i>
+      </a>
+
+      <div id="progress-track" class="track-3d h-4 flex-1 overflow-hidden rounded-full" style="background: color-mix(in srgb, var(--ink) 55%, white);" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progress-fill" class="progress-3d h-full rounded-full" style="width: 0%; background: var(--brand);"></div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1.5">
+        <span class="flex items-center gap-1 rounded-full bg-white/80 px-2 py-1 text-[12px] font-extrabold" style="color: var(--brand-dark); box-shadow: 0 1px 0 rgba(0,0,0,.06);">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i><span id="xp-display">{{ user.xp_points }}</span>
+        </span>
+        <span class="flex items-center gap-1 rounded-full bg-white/80 px-2 py-1 text-[12px] font-extrabold text-rose-500" style="box-shadow: 0 1px 0 rgba(0,0,0,.06);">
+          <i class="fa-solid fa-heart" aria-hidden="true"></i><span id="hearts-display">{{ user.hearts }}</span>
+        </span>
+      </div>
+    </header>
+
+    {# ===================== STAGE ===================== #}
+    <main id="stage" class="scrollbar-hide flex-1 overflow-y-auto px-4 pb-44 pt-2">
+
+      {% include "_stage.html" %}
+
+    </main>
+
+    {# ===================== BOTTOM SHEET ===================== #}
+    <footer id="bottom-sheet"
+            class="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] rounded-t-3xl border-t border-black/5 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_rgba(15,23,42,0.14)] transition-colors duration-200"
+            data-state="idle" aria-live="polite">
+      <div id="sheet-status" class="mb-2 hidden items-center gap-2">
+        <span id="sheet-check" class="grid h-9 w-9 place-items-center rounded-full bg-emerald-500 text-white" aria-hidden="true"><i class="fa-solid fa-check text-lg"></i></span>
+        <span id="sheet-cross" class="grid h-9 w-9 place-items-center rounded-full bg-rose-500 text-white" aria-hidden="true"><i class="fa-solid fa-xmark text-lg"></i></span>
+        <p id="sheet-message" class="text-[14px] font-extrabold text-slate-800"></p>
+      </div>
+      <p id="sheet-feedback" class="mb-1 min-h-[1.1rem] text-[12px] font-bold text-slate-600"></p>
+      <p id="sheet-explanation" class="mb-2 hidden rounded-xl bg-slate-50 px-3 py-2 text-[11.5px] font-semibold leading-snug text-slate-600"></p>
+
+      <button id="check-btn" type="button" data-mode="start"
+              class="btn-3d w-full rounded-2xl px-4 py-4 text-[17px] font-bold uppercase tracking-wide text-white shadow-lg border-[var(--brand-dark)]"
+              style="background: var(--brand);">
+        ¡A PRACTICAR!
+      </button>
+      <button id="refill-btn" type="button"
+              class="btn-3d mt-2 hidden w-full rounded-2xl border-rose-700 bg-rose-500 px-4 py-3 text-[13px] font-extrabold uppercase tracking-wide text-white">
+        Recargar corazones
+      </button>
+    </footer>
+  </div>
+
+  {# ---------------- Datos del reto (sin correct_answer) ---------------- #}
+  <script type="application/json" id="challenge-data">{{ challenge_data | tojson }}</script>
+
+  <script src="/static/js/juice.js"></script>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var DATA = null;
+    var J = window.Juice || {};
+    var gsap = window.gsap;
+    var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var stage = document.getElementById("stage");
+    var checkBtn = document.getElementById("check-btn");
+    var sheet = document.getElementById("bottom-sheet");
+    var sheetStatus = document.getElementById("sheet-status");
+    var sheetMessage = document.getElementById("sheet-message");
+    var sheetFeedback = document.getElementById("sheet-feedback");
+    var sheetExplanation = document.getElementById("sheet-explanation");
+    var sheetCheck = document.getElementById("sheet-check");
+    var sheetCross = document.getElementById("sheet-cross");
+    var progressFill = document.getElementById("progress-fill");
+    var progressTrack = document.getElementById("progress-track");
+    var xpEl = document.getElementById("xp-display");
+    var heartsEl = document.getElementById("hearts-display");
+    var refillBtn = document.getElementById("refill-btn");
+
+    /* Elementos que se sustituyen al cambiar de reto sin recargar */
+    var teachPanel = null;
+    var challengePanel = null;
+    var interaction = null;
+    var mentorEl = null;
+    var mentorSays = null;
+
+    var phase = "challenge";
+    var mode = "start";          // start | check | continue | understood
+    var answer = null;
+    var ready = false;
+    var nextChallengeId = null;
+    var nextLessonChallengeId = null;
+    var locked = false;
+    var busy = false;
+
+    /* ------------------------------------------------------------------ */
+    /* Helpers                                                             */
+    /* ------------------------------------------------------------------ */
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function setProgress(pct) {
+      pct = Math.max(0, Math.min(100, pct));
+      if (J.setProgress) { J.setProgress("progress-fill", pct, "progress-track"); return; }
+      if (gsap && !REDUCED) gsap.to(progressFill, { width: pct + "%", duration: .5, ease: "power2.out" });
+      else progressFill.style.width = pct + "%";
+      progressTrack.setAttribute("aria-valuenow", String(Math.round(pct)));
+    }
+
+    function shakeQuestion() {
+      if (J.shake) { J.shake("question-card"); return; }
+      var card = document.getElementById("question-card");
+      if (!card) card = challengePanel;
+      card.classList.remove("shake-anim"); void card.offsetWidth; card.classList.add("shake-anim");
+      window.setTimeout(function () { card.classList.remove("shake-anim"); }, 520);
+    }
+
+    function mentorReact(kind) {
+      if (J.mentorReact) { J.mentorReact(mentorEl, kind); return; }
+      if (!gsap || REDUCED || !mentorEl) return;
+      gsap.killTweensOf(mentorEl);
+      if (kind === "correct") {
+        gsap.timeline()
+          .to(mentorEl, { y: -14, scale: 1.12, rotation: 6, duration: .18, ease: "power2.out" })
+          .to(mentorEl, { y: 0, scale: 1, rotation: 0, duration: .5, ease: "elastic.out(1,0.4)" });
+      } else {
+        gsap.timeline()
+          .to(mentorEl, { x: -8, rotation: -8, duration: .08, yoyo: true, repeat: 3, ease: "power1.inOut" })
+          .to(mentorEl, { x: 0, rotation: 0, duration: .2 });
+      }
+    }
+
+    function popXp() {
+      if (J.animateValueChange) { J.animateValueChange("xp-display"); return; }
+      if (xpEl) { xpEl.classList.remove("pop"); void xpEl.offsetWidth; xpEl.classList.add("pop"); }
+    }
+
+    function ding() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx || REDUCED) return;
+        var ctx = new Ctx();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.frequency.value = 880;
+        osc.connect(gain); gain.connect(ctx.destination);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+        osc.start(); osc.stop(ctx.currentTime + 0.2);
+      } catch (err) { /* audio opcional */ }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Estado del botón                                                    */
+    /* ------------------------------------------------------------------ */
+    function setReady(value) {
+      ready = !!value;
+      checkBtn.disabled = (mode === "check" || mode === "start") ? !ready : false;
+    }
+
+    function setMode(next) {
+      mode = next;
+      checkBtn.dataset.mode = next;
+      checkBtn.classList.remove("text-white", "text-emerald-700");
+      if (next === "start") {
+        checkBtn.textContent = "¡A PRACTICAR!";
+        checkBtn.style.background = "var(--brand)";
+        checkBtn.style.color = "#fff";
+        checkBtn.disabled = false;
+      } else if (next === "check") {
+        checkBtn.textContent = "COMPROBAR";
+        checkBtn.style.background = "var(--brand)";
+        checkBtn.style.color = "#fff";
+        checkBtn.disabled = !ready;
+      } else if (next === "continue") {
+        checkBtn.textContent = "CONTINUAR";
+        checkBtn.style.background = "#d1fae5";
+        checkBtn.style.color = "#047857";
+        checkBtn.disabled = false;
+      } else if (next === "understood") {
+        checkBtn.textContent = "ENTENDIDO";
+        checkBtn.style.background = "#e11d48";
+        checkBtn.style.color = "#fff";
+        checkBtn.disabled = false;
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Bottom sheet                                                        */
+    /* ------------------------------------------------------------------ */
+    function showSheet(state, message, feedback, explanation) {
+      sheet.dataset.state = state;
+      sheetStatus.classList.remove("hidden"); sheetStatus.classList.add("flex");
+      sheetCheck.style.display = state === "correct" ? "" : "none";
+      sheetCross.style.display = state === "correct" ? "none" : "";
+      sheetMessage.textContent = message || "";
+      sheetMessage.className = "text-[14px] font-extrabold " + (state === "correct" ? "text-emerald-700" : "text-rose-700");
+      sheetFeedback.textContent = feedback || "";
+      if (explanation) {
+        sheetExplanation.textContent = explanation;
+        sheetExplanation.classList.remove("hidden");
+      } else {
+        sheetExplanation.classList.add("hidden");
+      }
+      sheet.style.background = state === "correct" ? "#ecfdf5" : "#fff1f2";
+      if (gsap && !REDUCED) gsap.fromTo(sheet, { yPercent: 40 }, { yPercent: 0, duration: .35, ease: "back.out(1.4)" });
+      var icon = state === "correct" ? sheetCheck : sheetCross;
+      if (gsap && !REDUCED) gsap.fromTo(icon, { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: .4, ease: "back.out(2.5)" });
+    }
+
+    function resetSheet() {
+      sheet.dataset.state = "idle";
+      sheet.style.background = "#fff";
+      sheetStatus.classList.add("hidden"); sheetStatus.classList.remove("flex");
+      sheetMessage.textContent = ""; sheetFeedback.textContent = "";
+      sheetExplanation.classList.add("hidden"); sheetExplanation.textContent = "";
+      setMode("check");
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Construcción de widgets por tipo                                    */
+    /* ------------------------------------------------------------------ */
+    function clearInteraction() { interaction.innerHTML = ""; answer = null; setReady(false); }
+
+    function bankButton(label, onClick, used) {
+      var btn = el("button", "token rounded-xl border-2 border-b-4 border-slate-300 bg-white px-3 py-2 text-[14px] font-extrabold text-slate-700 shadow-sm" + (used ? " opacity-30 pointer-events-none" : ""));
+      btn.type = "button";
+      btn.textContent = label;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    /* ---- 1. Ordenar tocando fichas (orden de seleccion; reordenar; deshacer) ---- */
+    function buildOrder() {
+      var content = DATA.content || {};
+      var rawTokens = content.scrambled || content.items || DATA.options || [];
+      // Fichas unicas {key,label}: soporta etiquetas repetidas sin romperse.
+      var tokens = rawTokens.map(function (label, idx) { return { key: "t" + idx, label: String(label) }; });
+      var sequence = []; // claves de fichas colocadas, en orden
+
+      var wrap = el("div", "space-y-3");
+      var slots = el("div", "flex min-h-[64px] flex-wrap items-center gap-2 rounded-2xl border-2 border-dashed p-3");
+      slots.style.borderColor = "var(--line)";
+      slots.style.background = "color-mix(in srgb, var(--brand) 6%, white)";
+
+      var bank = el("div", "flex flex-wrap gap-2");
+      var footer = el("div", "flex items-center justify-between");
+
+      var counter = el("p", "text-[11px] font-bold text-slate-400");
+      var reset = el("button", "rounded-xl px-3 py-1.5 text-[11px] font-extrabold");
+      reset.type = "button";
+      reset.textContent = "Reiniciar";
+      reset.style.color = "var(--brand-dark)";
+      reset.style.background = "var(--soft)";
+
+      function labelFor(key) {
+        for (var i = 0; i < tokens.length; i++) if (tokens[i].key === key) return tokens[i].label;
+        return key;
+      }
+
+      function move(key, dir) {
+        var idx = sequence.indexOf(key);
+        if (idx === -1) return;
+        var target = idx + dir;
+        if (target < 0 || target >= sequence.length) return;
+        var tmp = sequence[idx]; sequence[idx] = sequence[target]; sequence[target] = tmp;
+        render();
+      }
+
+      function render() {
+        slots.innerHTML = "";
+        if (!sequence.length) {
+          var hint = el("span", "text-[12px] font-bold text-slate-400", "Toca las fichas de abajo en orden\u2026");
+          slots.appendChild(hint);
+        }
+        sequence.forEach(function (key, index) {
+          var chip = el("button", "token flex items-center gap-1.5 rounded-xl border-2 border-b-4 px-3 py-2 text-[14px] font-extrabold text-white");
+          chip.type = "button";
+          chip.style.background = "var(--brand)";
+          chip.style.borderColor = "var(--brand-dark)";
+          chip.setAttribute("aria-label", "Posicion " + (index + 1) + ": " + labelFor(key) + ". Toca para quitar.");
+          var badge = el("span", "grid h-5 w-5 place-items-center rounded-full bg-white/25 text-[10px]", String(index + 1));
+          chip.appendChild(badge);
+          chip.appendChild(document.createTextNode(labelFor(key)));
+          chip.addEventListener("click", function () { sequence.splice(index, 1); render(); });
+          slots.appendChild(chip);
+
+          // Reordenar con botones (accesible, sin arrastrar)
+          if (index > 0) {
+            var up = el("button", "ml-0.5 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-[10px] font-extrabold text-slate-600", "\u2190");
+            up.type = "button"; up.setAttribute("aria-label", "Mover antes");
+            up.addEventListener("click", function (ev) { ev.stopPropagation(); move(key, -1); });
+            slots.appendChild(up);
+          }
+          if (index < sequence.length - 1) {
+            var down = el("button", "ml-0.5 rounded-md border border-slate-300 bg-white px-1.5 py-1 text-[10px] font-extrabold text-slate-600", "\u2192");
+            down.type = "button"; down.setAttribute("aria-label", "Mover despues");
+            down.addEventListener("click", function (ev) { ev.stopPropagation(); move(key, 1); });
+            slots.appendChild(down);
+          }
+        });
+
+        bank.innerHTML = "";
+        tokens.forEach(function (token) {
+          var used = sequence.indexOf(token.key) !== -1;
+          bank.appendChild(bankButton(token.label, function () {
+            if (sequence.length < tokens.length && !used) { sequence.push(token.key); render(); }
+          }, used));
+        });
+
+        counter.textContent = sequence.length + "/" + tokens.length + " colocadas";
+        answer = sequence.map(labelFor);
+        setReady(sequence.length === tokens.length && tokens.length > 0);
+      }
+
+      reset.addEventListener("click", function () { sequence.length = 0; render(); });
+
+      footer.appendChild(counter); footer.appendChild(reset);
+      wrap.appendChild(slots); wrap.appendChild(bank); wrap.appendChild(footer);
+      interaction.appendChild(wrap);
+      render();
+    }
+
+    
+/* ---- 2. Completar huecos tocando fichas ---- */
+    function buildFill() {
+      var content = DATA.content || {};
+      var template = content.template || "";
+      var blanks = content.blanks || [];
+      var bank = content.bank || DATA.options || [];
+      var filled = {};
+
+      var wrap = el("div", "space-y-3");
+      var board = el("div", "rounded-2xl bg-white p-3 font-mono text-[12.5px] leading-[2.1] text-slate-700 ring-1 ring-black/5");
+      var chips = el("div", "flex flex-wrap gap-2");
+      var footer = el("div", "flex items-center justify-between");
+      var counter = el("p", "text-[11px] font-bold text-slate-400");
+      var reset = el("button", "rounded-xl px-3 py-1.5 text-[11px] font-extrabold");
+      reset.type = "button"; reset.textContent = "Reiniciar";
+      reset.style.color = "var(--brand-dark)"; reset.style.background = "var(--soft)";
+
+      var blankIds = blanks.map(function (b) { return b.id; });
+      var parts = template.split(/\[(BLANK_[A-Z0-9_]+)\]/g);
+
+      function render() {
+        board.innerHTML = "";
+        parts.forEach(function (part) {
+          if (blankIds.indexOf(part) !== -1) {
+            var value = filled[part];
+            var btn = el("button", "blank" + (value ? " filled" : ""), value || "……");
+            btn.type = "button";
+            btn.setAttribute("aria-label", "Hueco " + part + (value ? ": " + value : " vacío"));
+            btn.addEventListener("click", function () {
+              if (filled[part]) { delete filled[part]; render(); }
+            });
+            board.appendChild(btn);
+          } else if (part) {
+            board.appendChild(document.createTextNode(part));
+          }
+        });
+
+        chips.innerHTML = "";
+        bank.forEach(function (value) {
+          var used = Object.keys(filled).some(function (key) { return filled[key] === value; });
+          chips.appendChild(bankButton(value, function () {
+            var nextEmpty = blankIds.filter(function (id) { return !filled[id]; })[0];
+            if (nextEmpty) { filled[nextEmpty] = value; render(); }
+          }, used));
+        });
+
+        var count = Object.keys(filled).length;
+        counter.textContent = count + "/" + blankIds.length + " huecos";
+        answer = Object.assign({}, filled);
+        setReady(count === blankIds.length && blankIds.length > 0);
+      }
+
+      reset.addEventListener("click", function () { filled = {}; render(); });
+      footer.appendChild(counter); footer.appendChild(reset);
+      wrap.appendChild(board); wrap.appendChild(chips); wrap.appendChild(footer);
+      interaction.appendChild(wrap);
+      render();
+    }
+
+    /* ---- 3. Conectar parejas ---- */
+    function buildConnect() {
+      var content = DATA.content || {};
+      var left = content.left || [];
+      var right = content.right || [];
+      var pairs = {};
+      var activeLeft = null;
+
+      var wrap = el("div", "space-y-3");
+      var grid = el("div", "grid grid-cols-2 gap-3");
+      var leftCol = el("div", "space-y-2");
+      var rightCol = el("div", "space-y-2");
+      var summary = el("div", "rounded-2xl bg-white p-2.5 text-[11px] font-bold text-slate-500 ring-1 ring-black/5");
+      var reset = el("button", "rounded-xl px-3 py-1.5 text-[11px] font-extrabold");
+      reset.type = "button"; reset.textContent = "Deshacer todo";
+      reset.style.color = "var(--brand-dark)"; reset.style.background = "var(--soft)";
+
+      function labelFor(list, id) {
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].label;
+        return id;
+      }
+
+      function render() {
+        leftCol.innerHTML = ""; rightCol.innerHTML = "";
+        left.forEach(function (item) {
+          var paired = !!pairs[item.id];
+          var active = activeLeft === item.id;
+          var btn = el("button", "w-full rounded-xl border-2 border-b-4 px-2.5 py-2 text-left text-[11px] font-extrabold leading-snug " + (paired ? "text-white" : "bg-white text-slate-700"));
+          btn.type = "button";
+          btn.style.borderColor = paired ? "var(--brand-dark)" : "#cbd5e1";
+          btn.style.background = paired ? "var(--brand)" : (active ? "var(--soft)" : "#fff");
+          btn.textContent = item.label;
+          btn.setAttribute("aria-pressed", active ? "true" : "false");
+          btn.addEventListener("click", function () {
+            if (pairs[item.id]) { delete pairs[item.id]; activeLeft = item.id; }
+            else { activeLeft = activeLeft === item.id ? null : item.id; }
+            render();
+          });
+          leftCol.appendChild(btn);
+        });
+
+        right.forEach(function (item) {
+          var btn = el("button", "w-full rounded-xl border-2 border-b-4 border-slate-300 bg-white px-2.5 py-2 text-left text-[11px] font-extrabold leading-snug text-slate-700");
+          btn.type = "button";
+          btn.textContent = item.label;
+          btn.addEventListener("click", function () {
+            if (activeLeft) {
+              pairs[activeLeft] = item.id;
+              activeLeft = null;
+              render();
+            }
+          });
+          rightCol.appendChild(btn);
+        });
+
+        summary.innerHTML = "";
+        var keys = Object.keys(pairs);
+        if (!keys.length) summary.textContent = "Toca un Trigger y luego su Action.";
+        keys.forEach(function (key) {
+          var line = el("div", "flex items-center gap-1.5 py-0.5");
+          line.appendChild(el("span", "truncate", labelFor(left, key)));
+          line.appendChild(el("span", "text-[var(--brand)]", "→"));
+          line.appendChild(el("span", "truncate", labelFor(right, pairs[key])));
+          summary.appendChild(line);
+        });
+
+        answer = Object.assign({}, pairs);
+        setReady(left.length > 0 && Object.keys(pairs).length === left.length);
+      }
+
+      reset.addEventListener("click", function () { pairs = {}; activeLeft = null; render(); });
+
+      grid.appendChild(leftCol); grid.appendChild(rightCol);
+      wrap.appendChild(grid); wrap.appendChild(summary); wrap.appendChild(reset);
+      interaction.appendChild(wrap);
+      render();
+    }
+
+    /* ---- 4. Elección única ---- */
+    function buildSingle() {
+      var options = DATA.options || [];
+      var wrap = el("div", "flex flex-col gap-2.5");
+      wrap.setAttribute("role", "radiogroup");
+
+      var buttons = options.map(function (option) {
+        var btn = el("button", "choice w-full rounded-2xl border-2 border-b-4 border-slate-300 bg-white px-3.5 py-3 text-left text-[13.5px] font-extrabold leading-snug text-slate-700 shadow-sm");
+        btn.type = "button";
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", "false");
+        btn.textContent = option;
+        btn.addEventListener("click", function () {
+          buttons.forEach(function (other) {
+            other.classList.remove("selected");
+            other.setAttribute("aria-checked", "false");
+          });
+          btn.classList.add("selected");
+          btn.setAttribute("aria-checked", "true");
+          answer = option;
+          setReady(true);
+        });
+        return btn;
+      });
+      buttons.forEach(function (btn) { wrap.appendChild(btn); });
+      interaction.appendChild(wrap);
+    }
+
+    /* ---- 5. Selección múltiple ---- */
+    function buildMulti() {
+      var options = DATA.options || [];
+      var chosen = [];
+      var wrap = el("div", "flex flex-col gap-2.5");
+      var note = el("p", "text-[11px] font-bold text-slate-400", "Puedes marcar varias opciones.");
+
+      var buttons = options.map(function (option) {
+        var btn = el("button", "choice flex items-center gap-2.5 w-full rounded-2xl border-2 border-b-4 border-slate-300 bg-white px-3.5 py-3 text-left text-[13px] font-extrabold leading-snug text-slate-700 shadow-sm");
+        btn.type = "button";
+        btn.setAttribute("role", "checkbox");
+        btn.setAttribute("aria-checked", "false");
+        var box = el("span", "grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 border-slate-300 text-[11px] text-white");
+        btn.appendChild(box);
+        btn.appendChild(el("span", "min-w-0", option));
+        btn.addEventListener("click", function () {
+          var index = chosen.indexOf(option);
+          if (index === -1) chosen.push(option); else chosen.splice(index, 1);
+          var on = chosen.indexOf(option) !== -1;
+          btn.classList.toggle("selected", on);
+          btn.setAttribute("aria-checked", on ? "true" : "false");
+          box.style.background = on ? "var(--brand)" : "#fff";
+          box.style.borderColor = on ? "var(--brand-dark)" : "#cbd5e1";
+          box.textContent = on ? "✓" : "";
+          answer = chosen.slice();
+          setReady(chosen.length > 0);
+        });
+        return btn;
+      });
+      buttons.forEach(function (btn) { wrap.appendChild(btn); });
+      interaction.appendChild(note);
+      interaction.appendChild(wrap);
+    }
+
+    /* ---- 6. Parámetro exacto ---- */
+    function buildExact() {
+      var wrap = el("div", "space-y-2.5");
+      var input = el("input", "w-full rounded-2xl border-2 border-b-4 border-slate-300 bg-white px-4 py-3 font-mono text-[16px] font-bold text-slate-800 outline-none focus:border-[var(--brand)]");
+      input.type = "text";
+      input.placeholder = "Escribe el parámetro…";
+      input.autocomplete = "off";
+      input.autocapitalize = "off";
+      input.spellcheck = false;
+      input.setAttribute("aria-label", "Parámetro exacto");
+
+      var quick = el("div", "flex flex-wrap gap-2");
+      (DATA.options || []).forEach(function (option) {
+        quick.appendChild(bankButton(option, function () { input.value = option; input.dispatchEvent(new Event("input")); }));
+      });
+
+      input.addEventListener("input", function () {
+        answer = input.value;
+        setReady(input.value.trim().length > 0);
+      });
+
+      wrap.appendChild(input); wrap.appendChild(quick);
+      interaction.appendChild(wrap);
+      window.setTimeout(function () { input.focus(); }, 250);
+    }
+
+    /* ---- 7. Texto libre (respaldo para tipos nuevos) ---- */
+    function buildFreeText() {
+      var wrap = el("div", "space-y-2.5");
+      var input = el("textarea", "min-h-[110px] w-full rounded-2xl border-2 border-b-4 border-slate-300 bg-white px-4 py-3 text-[15px] font-semibold text-slate-800 outline-none focus:border-[var(--brand)]");
+      input.placeholder = (DATA.content && DATA.content.placeholder) || "Escribe tu respuesta con tus palabras…";
+      input.setAttribute("aria-label", "Respuesta escrita");
+      input.addEventListener("input", function () {
+        answer = input.value;
+        setReady(input.value.trim().length > 0);
+      });
+
+      wrap.appendChild(input);
+      interaction.appendChild(wrap);
+      window.setTimeout(function () { input.focus(); }, 250);
+    }
+
+    function buildInteraction() {
+      clearInteraction();
+      var type = DATA.challenge_type;
+      if (type === "drag_drop_order") return buildOrder();
+      if (type === "fill_blank") return buildFill();
+      if (type === "connect_arrows") return buildConnect();
+      if (type === "multi_select") return buildMulti();
+      if (type === "exact_param") return buildExact();
+      if (type === "free_text") return buildFreeText();
+      return buildSingle();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Fase: enseñar → practicar                                           */
+    /* ------------------------------------------------------------------ */
+    function startChallenge() {
+      phase = "challenge";
+      if (teachPanel) teachPanel.classList.add("hidden");
+      challengePanel.classList.remove("hidden");
+      buildInteraction();
+      setMode("check");
+      setProgress(DATA.progress_percent || 0);
+      mentorSays.textContent = "Ahora tú: lee con calma y elige tu respuesta.";
+      if (gsap && !REDUCED) gsap.fromTo(challengePanel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .4, ease: "power2.out" });
+      stage.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Montaje del reto actual (carga inicial y navegación sin recarga)    */
+    /* ------------------------------------------------------------------ */
+    function mount() {
+      DATA = JSON.parse(document.getElementById("challenge-data").textContent);
+      teachPanel = document.getElementById("teach-panel");
+      challengePanel = document.getElementById("challenge-panel");
+      interaction = document.getElementById("interaction");
+      mentorEl = document.getElementById("lesson-mentor");
+      mentorSays = document.getElementById("mentor-says");
+
+      phase = DATA.has_teach ? "teach" : "challenge";
+      answer = null;
+      ready = false;
+      nextChallengeId = null;
+      nextLessonChallengeId = null;
+      locked = false;
+
+      resetSheet();
+      if (refillBtn) refillBtn.classList.toggle("hidden", DATA.can_play !== false);
+      setProgress(DATA.progress_percent || 0);
+
+      if (phase === "teach") {
+        setMode("start");
+      } else {
+        startChallenge();
+      }
+
+      if (J.mentorIdle) J.mentorIdle(mentorEl);
+      else if (gsap && !REDUCED && mentorEl) {
+        gsap.to(mentorEl, { scale: 1.04, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1, transformOrigin: "50% 85%" });
+      }
+    }
+
+    async function navigateTo(challengeId) {
+      if (busy) return;
+      busy = true;
+      checkBtn.disabled = true;
+      try {
+        var res = await fetch("/challenge/" + challengeId + "/fragment", {
+          headers: { "Accept": "application/json" }
+        });
+        var payload = await res.json();
+        if (!res.ok || payload.status !== "success") {
+          window.location.href = (payload && payload.redirect) || "/map";
+          return;
+        }
+
+        stage.innerHTML = payload.html;
+        document.getElementById("challenge-data").textContent = JSON.stringify(payload.data);
+        if (payload.xp !== undefined && xpEl) xpEl.textContent = payload.xp;
+        if (payload.hearts !== undefined && heartsEl) heartsEl.textContent = payload.hearts;
+        if (window.history && history.replaceState) {
+          history.replaceState({ challengeId: payload.data.id }, "", payload.url);
+        }
+
+        mount();
+        stage.scrollTo({ top: 0, behavior: "auto" });
+        if (gsap && !REDUCED) {
+          gsap.fromTo(stage, { opacity: .25, y: 16 }, { opacity: 1, y: 0, duration: .32, ease: "power2.out" });
+        }
+      } catch (err) {
+        window.location.href = "/challenge/" + challengeId;
+      } finally {
+        busy = false;
+        checkBtn.disabled = (mode === "check") ? !ready : false;
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Validación                                                          */
+    /* ------------------------------------------------------------------ */
+    async function check() {
+      if (locked) return;
+      locked = true;
+      checkBtn.disabled = true;
+
+      try {
+        var res = await fetch("/api/validate_answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ challenge_id: DATA.id, answer: answer })
+        });
+        var data = await res.json();
+
+        if (data.xp_total !== undefined && xpEl) xpEl.textContent = data.xp_total;
+        if (data.hearts_left !== undefined && heartsEl) heartsEl.textContent = data.hearts_left;
+        if (data.mentor_reaction && data.mentor_reaction.message) mentorSays.textContent = data.mentor_reaction.message;
+
+        var correct = data.status === "success" || data.success === true;
+
+        if (data.reason === "empty_answer") {
+          showSheet("incorrect", "Falta tu respuesta", data.message || "Elige o escribe algo primero.", "");
+          setMode("understood");
+          return;
+        }
+        if (data.reason === "hearts_exhausted" || data.can_play === false) {
+          showSheet("incorrect", "Sin corazones", data.message || "Espera a recargar o pide una recarga.", "");
+          if (refillBtn) refillBtn.classList.remove("hidden");
+          setMode("understood");
+          return;
+        }
+
+        nextChallengeId = data.next_challenge_id || null;
+        nextLessonChallengeId = data.next_lesson_challenge_id || null;
+
+        if (correct) {
+          if (data.xp_ganado) {
+            popXp();
+            var badge = el("span", "float-xp pointer-events-none absolute right-3 top-8 z-50 rounded-full bg-emerald-500 px-2.5 py-1 text-[12px] font-extrabold text-white", "+" + data.xp_ganado + " XP");
+            document.body.appendChild(badge);
+            window.setTimeout(function () { badge.remove(); }, 1200);
+          }
+          var headline = (data.lesson_completed && !data.already_completed)
+            ? "¡Nivel completado!"
+            : ("¡Correcto!" + (data.xp_ganado ? " +" + data.xp_ganado + " XP" : ""));
+          showSheet("correct", headline, data.feedback || "", data.explanation || "");
+          setMode("continue");
+          setProgress(Math.round((DATA.challenge_index / DATA.challenge_count) * 100));
+          mentorReact("correct");
+          ding();
+        } else {
+          showSheet("incorrect", "Casi…", data.feedback || data.message || "Pierdes 1 corazón.", data.explanation || "");
+          setMode("understood");
+          shakeQuestion();
+          mentorReact("incorrect");
+          if (data.hearts_left !== undefined) {
+            var h = el("span", "pop inline-block text-rose-500", "−1");
+            if (heartsEl && heartsEl.parentElement) heartsEl.parentElement.appendChild(h);
+            window.setTimeout(function () { h.remove(); }, 900);
+          }
+          if (data.hearts_left === 0 && refillBtn) refillBtn.classList.remove("hidden");
+        }
+      } catch (err) {
+        showSheet("incorrect", "Sin conexión", "No se pudo comprobar. Revisa tu conexión e inténtalo otra vez.", "");
+        setMode("understood");
+      } finally {
+        locked = false;
+      }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Botón principal                                                     */
+    /* ------------------------------------------------------------------ */
+    checkBtn.addEventListener("click", function () {
+      if (mode === "start") { startChallenge(); return; }
+      if (mode === "continue") {
+        var target = nextChallengeId || nextLessonChallengeId;
+        if (target) navigateTo(target);
+        else window.location.href = "/map";
+        return;
+      }
+      if (mode === "understood") {
+        resetSheet();
+        return;
+      }
+      check();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && mode === "check" && !checkBtn.disabled) { e.preventDefault(); check(); }
+    });
+
+    if (refillBtn) {
+      refillBtn.addEventListener("click", async function () {
+        refillBtn.disabled = true;
+        try {
+          await fetch("/api/refill_hearts", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+          refillBtn.classList.add("hidden");
+          await navigateTo(DATA.id);
+        } catch (err) {
+          refillBtn.disabled = false;
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Arranque                                                            */
+    /* ------------------------------------------------------------------ */
+    mount();
+  })();
+  </script>
+</body>
+</html>

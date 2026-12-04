@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Compañeros · {{ mt.app_name }}{% endblock %}
+
+{% block content %}
+  <section>
+    <p class="text-[10px] font-extrabold uppercase tracking-[0.2em]" style="color: var(--brand-dark)">Tu equipo</p>
+    <h1 class="font-display text-[27px] font-extrabold leading-tight" style="color: var(--ink)">Elige tu compañero</h1>
+    <p class="mt-1 text-[11px] font-semibold leading-relaxed" style="color: var(--muted)">
+      Cada animalito tiene su propia ruta, su enseñanza, sus preguntas y sus respuestas.
+      Elige uno y la app entera cambia con su nombre, su paleta y su ruta.
+    </p>
+  </section>
+
+  {% if saved %}
+    <div class="feedback-success animate-pop mt-4 rounded-2xl border-2 p-3 text-xs font-bold" role="status">
+      <i class="fa-solid fa-circle-check mr-2" aria-hidden="true"></i> ¡Listo! {{ character.name }} es tu compañero ahora.
+    </div>
+  {% endif %}
+
+  <section class="card card-soft mt-4 flex items-center gap-4 p-4">
+    <img src="{{ character.avatar }}" alt="{{ character.name }}" class="h-20 w-20 shrink-0 rounded-[1.5rem] border-[3px] border-white object-cover shadow-lg" />
+    <div class="min-w-0">
+      <p class="text-[9px] font-extrabold uppercase tracking-[0.18em]" style="color: var(--brand-dark)">En uso</p>
+      <p class="font-display truncate text-xl font-extrabold" style="color: var(--ink)">{{ character.name }}</p>
+      <p class="truncate text-[11px] font-bold" style="color: var(--muted)">{{ character.role }}</p>
+      <p class="mt-1 line-clamp-2 text-[10px] font-semibold leading-snug" style="color: var(--muted)">“{{ character.tagline }}”</p>
+    </div>
+  </section>
+
+  <div class="mt-4 grid grid-cols-1 gap-3">
+    {% for mate in characters %}
+      <article class="char-card card p-3 {% if mate.id == character.id %}selected{% endif %}">
+        <div class="flex items-center gap-3">
+          <img src="{{ mate.avatar }}" alt="{{ mate.name }}" class="h-14 w-14 shrink-0 rounded-2xl border-2 border-white object-cover shadow" />
+          <div class="min-w-0 flex-1">
+            <p class="font-display text-[17px] font-extrabold leading-tight" style="color: var(--ink)">{{ mate.name }}</p>
+            <p class="text-[9px] font-extrabold uppercase tracking-wider" style="color: var(--brand-dark)">{{ mate.species }} · {{ mate.role }}</p>
+            <p class="mt-1 line-clamp-2 text-[10px] font-semibold leading-snug" style="color: var(--muted)">{{ mate.domain }}</p>
+          </div>
+        </div>
+
+        <p class="mt-2 text-[10px] font-semibold leading-snug" style="color: var(--muted);">
+          <i class="fa-solid fa-route mr-1" aria-hidden="true"></i>{{ mate.guide }}
+        </p>
+
+        <div class="palette-dots mt-2">
+          <span class="palette-dot" style="background: {{ mate.palette.primary }}"></span>
+          <span class="palette-dot" style="background: {{ mate.palette.dark }}"></span>
+          <span class="palette-dot" style="background: {{ mate.palette.accent }}"></span>
+          <span class="palette-dot" style="background: {{ mate.palette.soft }}"></span>
+        </div>
+
+        <div class="mt-2.5">
+          {% if mate.id == character.id %}
+            <span class="chip chip-done w-full min-h-[2.4rem] justify-center rounded-2xl py-2">En uso · su ruta</span>
+          {% else %}
+            <form method="post" action="/characters/{{ mate.id }}">
+              <button type="submit" class="btn btn-soft w-full min-h-[2.4rem] px-3 py-1.5 text-[11px]">
+                Elegir a {{ mate.name }} · su ruta
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <section class="card-flat mt-5 p-4">
+    <p class="font-display text-sm font-extrabold" style="color: var(--ink)">¿Cómo cambia la app?</p>
+    <p class="mt-1 text-[11px] font-semibold leading-relaxed" style="color: var(--muted)">
+      El nombre del animalito, el header, los botones, el progreso, las tarjetas, los acentos y tu ruta cambian al instante.
+      Tu XP, racha, vidas y progreso se conservan por mascota.
+    </p>
+  </section>
+{% endblock %}

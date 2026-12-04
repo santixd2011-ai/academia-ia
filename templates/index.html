@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Mi ruta · {{ mt.app_name }}{% endblock %}
+
+{% macro lesson_node(lesson) %}
+  <li class="relative flex items-center gap-3">
+    {% if lesson.locked %}
+      <span class="node-circle node-locked" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+      <div class="node-card card node-locked-card flex items-center gap-2 p-3.5" aria-disabled="true">
+        <span class="min-w-0 flex-1">
+          <span class="flex items-center gap-2">
+            <span class="chip chip-locked">Bloqueado</span>
+            <span class="text-[10px] font-bold text-[var(--muted)]">Nivel {{ lesson.number }}</span>
+          </span>
+          <span class="font-display mt-0.5 block truncate text-[15px] font-extrabold text-[var(--ink)]">{{ lesson.title }}</span>
+          <span class="block truncate text-[11px] font-semibold text-[var(--muted)]">{{ lesson.type }}</span>
+        </span>
+        <i class="fa-solid fa-lock pr-1 text-xs text-slate-300" aria-hidden="true"></i>
+      </div>
+    {% else %}
+      <span class="node-circle {% if lesson.done %}node-done{% else %}node-active{% endif %}" aria-hidden="true">
+        <i class="fa-solid {% if lesson.done %}fa-check{% else %}fa-play{% endif %}"></i>
+      </span>
+      <a href="/lesson/{{ lesson.id }}" class="node-card card card-hover flex items-center gap-2 p-3.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--soft)]">
+        <span class="min-w-0 flex-1">
+          <span class="flex items-center gap-2">
+            <span class="chip {% if lesson.done %}chip-done{% else %}chip-brand{% endif %}">
+              {% if lesson.done %}Hecho{% else %}Ahora{% endif %}
+            </span>
+            <span class="text-[10px] font-bold text-[var(--muted)]">Nivel {{ lesson.number }}</span>
+          </span>
+          <span class="font-display mt-0.5 block truncate text-[15px] font-extrabold text-[var(--ink)]">{{ lesson.title }}</span>
+          <span class="block truncate text-[11px] font-semibold text-[var(--muted)]">{{ lesson.type }}</span>
+        </span>
+        <i class="fa-solid fa-chevron-right pr-1 text-xs text-[var(--muted)]" aria-hidden="true"></i>
+      </a>
+    {% endif %}
+  </li>
+{% endmacro %}
+
+{% block content %}
+  <section class="flex items-center gap-3">
+    <div class="relative shrink-0">
+      <img src="{{ character.avatar }}" alt="{{ character.name }}" class="h-14 w-14 rounded-2xl border-2 border-white object-cover shadow-lg" />
+      <span class="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full text-[9px] text-white ring-2 ring-white" style="background: var(--brand)">
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+      </span>
+    </div>
+    <div class="min-w-0">
+      <p class="text-[10px] font-extrabold uppercase tracking-[0.18em]" style="color: var(--brand-dark)">Hola, {{ user.username }} 👋</p>
+      <h1 class="font-display text-[27px] font-extrabold leading-none" style="color: var(--ink)">Tu ruta de IA</h1>
+      <p class="mt-1 text-[11px] font-semibold" style="color: var(--muted)">{{ character.name }} te acompaña hoy</p>
+    </div>
+  </section>
+
+  <section class="card card-soft mt-4 overflow-hidden p-4">
+    <div class="flex items-start gap-3">
+      <img src="{{ character.avatar }}" alt="{{ character.name }}" class="onb-mascot h-16 w-16 shrink-0 rounded-2xl border-2 border-white object-cover shadow-md" />
+      <div class="speech-bubble flex-1">
+        <span class="font-extrabold" style="color: var(--brand-dark)">{{ character.name }}:</span>
+        “{{ character.tagline }}”
+      </div>
+    </div>
+
+    {% if current_lesson %}
+      <a href="/lesson/{{ current_lesson.id }}" class="btn btn-primary mt-4 w-full">
+        <i class="fa-solid fa-play text-sm" aria-hidden="true"></i>
+        <span class="min-w-0 flex-1 truncate text-left">Continuar · {{ current_lesson.title }}</span>
+        <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
+      </a>
+    {% else %}
+      <div class="mt-4 rounded-2xl px-4 py-3 text-center text-sm font-extrabold" style="background: #dcfce7; color: #166534">
+        <i class="fa-solid fa-trophy mr-1" aria-hidden="true"></i> ¡Ruta completada!
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card mt-4 p-4">
+    <div class="flex items-center justify-between gap-2">
+      <p class="font-display text-sm font-extrabold" style="color: var(--ink)">Tu progreso</p>
+      <span class="chip chip-brand">{{ completed_count }}/{{ total_lessons }} niveles</span>
+    </div>
+    <div class="progress-track mt-3">
+      <div class="progress-fill" style="width: {{ progress_percent }}%"></div>
+    </div>
+    <div class="mt-2 flex justify-between text-[11px] font-bold" style="color: var(--muted)">
+      <span>{{ user.xp }} / {{ total_xp_possible }} XP</span>
+      <span>{{ progress_percent }}% completado</span>
+    </div>
+  </section>
+
+  {% set raw_goal = (today_done / user.daily_goal * 100) | round | int %}
+  {% set goal_percent = 100 if raw_goal > 100 else raw_goal %}
+  <section class="card mt-3 flex items-center gap-3 p-3.5">
+    <div class="goal-ring shrink-0" style="--goal: {{ goal_percent }}">{{ today_done }}/{{ user.daily_goal }}</div>
+    <div class="min-w-0 flex-1">
+      <p class="font-display text-sm font-extrabold" style="color: var(--ink)">Meta de hoy</p>
+      <p class="text-[11px] font-semibold leading-snug" style="color: var(--muted)">
+        Completa {{ user.daily_goal }} nivel{% if user.daily_goal != 1 %}es{% endif %} para mantener el ritmo.
+      </p>
+    </div>
+    <span class="chip chip-warm shrink-0"><i class="fa-solid fa-fire" aria-hidden="true"></i> {{ user.streak }}</span>
+  </section>
+
+  {% for unit in units %}
+    <section class="mt-7">
+      <div class="card flex items-center gap-3 p-3.5">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg" style="background: var(--soft); color: var(--brand-dark)">
+          <i class="fa-solid {{ unit.icon }}" aria-hidden="true"></i>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-[9px] font-extrabold uppercase tracking-[0.18em]" style="color: var(--brand-dark)">Unidad {{ loop.index }}</p>
+          <h2 class="font-display truncate text-[17px] font-extrabold leading-tight" style="color: var(--ink)">{{ unit.name }}</h2>
+          <p class="truncate text-[10px] font-semibold" style="color: var(--muted)">{{ unit.subtitle }}</p>
+        </div>
+        <span class="chip chip-brand shrink-0">{{ unit.done }}/{{ unit.total }}</span>
+      </div>
+
+      <ol class="path-line relative mt-4 space-y-3">
+        {% for lesson in unit.lessons %}
+          {{ lesson_node(lesson) }}
+        {% endfor %}
+      </ol>
+    </section>
+  {% endfor %}
+
+  <section class="card-flat mt-8 p-4 text-center">
+    <p class="font-display text-sm font-extrabold" style="color: var(--ink)">Próximas unidades en desarrollo</p>
+    <p class="mt-1 text-[11px] font-semibold leading-relaxed" style="color: var(--muted)">
+      Producción, evaluación de agentes y proyectos reales se irán añadiendo al roadmap.
+    </p>
+  </section>
+{% endblock %}

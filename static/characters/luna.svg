@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Luna, coneja compañera de contexto">
+  <defs>
+    <radialGradient id="lunaBg" cx="34%" cy="22%" r="82%">
+      <stop offset="0" stop-color="#FFF4B8"/>
+      <stop offset="1" stop-color="#F7D45B"/>
+    </radialGradient>
+    <linearGradient id="lunaFur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF7ED"/>
+      <stop offset="1" stop-color="#E7D3BC"/>
+    </linearGradient>
+    <filter id="lunaShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#92400E" flood-opacity=".16"/>
+    </filter>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#lunaBg)"/>
+  <circle cx="256" cy="256" r="244" fill="none" stroke="#fff" stroke-width="12"/>
+  <g filter="url(#lunaShadow)">
+    <ellipse cx="206" cy="148" rx="38" ry="108" transform="rotate(-16 206 148)" fill="url(#lunaFur)"/>
+    <ellipse cx="306" cy="148" rx="38" ry="108" transform="rotate(16 306 148)" fill="url(#lunaFur)"/>
+    <ellipse cx="206" cy="148" rx="17" ry="78" transform="rotate(-16 206 148)" fill="#F9A8D4" opacity=".75"/>
+    <ellipse cx="306" cy="148" rx="17" ry="78" transform="rotate(16 306 148)" fill="#F9A8D4" opacity=".75"/>
+    <ellipse cx="256" cy="348" rx="100" ry="106" fill="url(#lunaFur)"/>
+    <ellipse cx="256" cy="366" rx="56" ry="72" fill="#FFFDF8"/>
+    <ellipse cx="208" cy="440" rx="38" ry="20" fill="#E7D3BC"/>
+    <ellipse cx="304" cy="440" rx="38" ry="20" fill="#E7D3BC"/>
+    <circle cx="256" cy="218" r="104" fill="url(#lunaFur)"/>
+    <path d="M184 158c-6-30 4-52 24-60" fill="none" stroke="#E7D3BC" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="216" cy="220" r="8" fill="#3F2A1D"/>
+    <circle cx="296" cy="220" r="8" fill="#3F2A1D"/>
+    <circle cx="219" cy="217" r="2.6" fill="#fff"/>
+    <circle cx="299" cy="217" r="2.6" fill="#fff"/>
+    <circle cx="184" cy="250" r="14" fill="#FDA4AF" opacity=".65"/>
+    <circle cx="328" cy="250" r="14" fill="#FDA4AF" opacity=".65"/>
+    <path d="M246 246h20l-10 10z" fill="#F472B6"/>
+    <path d="M256 256c0 12-10 17-20 14M256 256c0 12 10 17 20 14" fill="none" stroke="#6B4F3A" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(0 4)">
+      <ellipse cx="190" cy="298" rx="30" ry="42" transform="rotate(-22 190 298)" fill="url(#lunaFur)"/>
+      <ellipse cx="322" cy="298" rx="30" ry="42" transform="rotate(22 322 298)" fill="url(#lunaFur)"/>
+      <circle cx="198" cy="278" r="16" fill="#FFF7ED"/>
+      <circle cx="314" cy="278" r="16" fill="#FFF7ED"/>
+    </g>
+    <path d="M354 120l8 18 18 8-18 8-8 18-8-18-18-8 18-8z" fill="#fff" opacity=".8"/>
+    <path d="M142 330l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" fill="#fff" opacity=".65"/>
+  </g>
+</svg>

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Niveles · {{ mt.app_name }}{% endblock %}
+
+{% block content %}
+  <section>
+    <p class="text-[10px] font-extrabold uppercase tracking-[0.2em]" style="color: var(--brand-dark)">Ruta de {{ mt.name }}</p>
+    <h1 class="font-display text-[27px] font-extrabold leading-tight" style="color: var(--ink)">Niveles</h1>
+    <p class="mt-1 text-[11px] font-semibold" style="color: var(--muted)">
+      {{ completed_count }} de {{ total_lessons }} completados · {{ level.title }} nivel {{ level.level }}
+    </p>
+
+    <div class="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filtrar niveles">
+      {% set filters = [("todos", "Todos"), ("disponibles", "Disponibles"), ("completados", "Completados"), ("bloqueados", "Bloqueados")] %}
+      {% for key, label in filters %}
+        <a
+          href="/levels?status={{ key }}"
+          role="tab"
+          aria-selected="{{ 'true' if active_filter == key else 'false' }}"
+          class="shrink-0 rounded-full border-2 px-3.5 py-2 text-[11px] font-extrabold transition"
+          style="{% if active_filter == key %}background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--brand-dark) 72%, #000);{% else %}background: #fff; border-color: color-mix(in srgb, var(--brand) 14%, #fff); color: var(--muted);{% endif %}"
+        >
+          {{ label }}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---------- PUNTAJE · PRECISIÓN · MEDIA ---------- #}
+  <section class="mt-4 grid grid-cols-3 gap-2.5" aria-label="Progreso de la ruta">
+    <div class="card p-3 text-center">
+      <p class="font-display text-lg font-extrabold" style="color: var(--ink)">{{ stats.progress_percent }}%</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Avance</p>
+    </div>
+    <div class="card p-3 text-center">
+      <p class="font-display text-lg font-extrabold" style="color: var(--ink)">{{ stats.accuracy }}%</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Precisión</p>
+    </div>
+    <div class="card p-3 text-center">
+      <p class="font-display text-lg font-extrabold" style="color: var(--ink)">{{ stats.avg_xp }}</p>
+      <p class="text-[10px] font-bold" style="color: var(--muted)">Media XP</p>
+    </div>
+  </section>
+
+  {% for unit in units %}
+    <section class="mt-6">
+      <div class="mb-3 flex items-center gap-2.5">
+        <span class="grid h-9 w-9 place-items-center rounded-xl" style="background: var(--soft); color: var(--brand-dark)">
+          <i class="fa-solid {{ unit.icon }}" aria-hidden="true"></i>
+        </span>
+        <div class="min-w-0">
+          <h2 class="font-display truncate text-[15px] font-extrabold" style="color: var(--ink)">{{ unit.name }}</h2>
+          <p class="truncate text-[10px] font-semibold" style="color: var(--muted)">{{ unit.subtitle }}</p>
+        </div>
+        <span class="chip chip-brand ml-auto shrink-0">{{ unit.done }}/{{ unit.total }}</span>
+      </div>
+
+      <ul class="space-y-2.5">
+        {% for lesson in unit.lessons %}
+          <li>
+            {% if lesson.locked %}
+              <div class="card node-locked-card flex items-center gap-3 p-3" aria-disabled="true">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs font-extrabold text-slate-400">
+                  <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="font-display block truncate text-sm font-extrabold text-slate-600">{{ lesson.title }}</span>
+                  <span class="block truncate text-[10px] font-semibold text-slate-500">{{ lesson.difficulty }}</span>
+                </span>
+                <span class="chip chip-locked shrink-0">Bloqueado</span>
+              </div>
+            {% else %}
+              <a href="/challenge/{{ lesson.first_challenge_id or lesson.id }}" class="card card-hover flex items-center gap-3 p-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--soft)]">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-xs font-extrabold text-white" style="background: {% if lesson.done %}#22c55e{% else %}var(--brand){% endif %}; box-shadow: 0 4px 0 {% if lesson.done %}#15803d{% else %}var(--brand-dark){% endif %};">
+                  {% if lesson.done %}<i class="fa-solid fa-check" aria-hidden="true"></i>{% else %}{{ lesson.number }}{% endif %}
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="font-display block truncate text-sm font-extrabold" style="color: var(--ink)">{{ lesson.title }}</span>
+                  <span class="block truncate text-[10px] font-semibold" style="color: var(--muted)">{{ lesson.difficulty }} · {{ lesson.challenge_count }} retos</span>
+                </span>
+                <span class="chip shrink-0 {% if lesson.done %}chip-done{% else %}chip-brand{% endif %}">
+                  {% if lesson.done %}Hecho{% else %}+10 XP{% endif %}
+                </span>
+                <i class="fa-solid fa-chevron-right text-[10px]" style="color: var(--muted)" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+
+  {% if not units %}
+    <div class="card-flat mt-10 p-8 text-center">
+      <i class="fa-solid fa-filter text-2xl" style="color: var(--muted)" aria-hidden="true"></i>
+      <p class="font-display mt-3 text-sm font-extrabold" style="color: var(--ink)">Sin resultados</p>
+      <p class="mt-1 text-xs font-semibold" style="color: var(--muted)">Prueba con otro filtro.</p>
+      <a href="/levels" class="btn btn-primary mt-4 w-full">Ver todos</a>
+    </div>
+  {% endif %}
+{% endblock %}

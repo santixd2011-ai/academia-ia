@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} ? {{ mt.app_name }}{% endblock %}
+
+{% block content %}
+  <a href="/" class="inline-flex items-center gap-2 rounded-xl py-1 text-[11px] font-extrabold transition" style="color: var(--muted)">
+    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver a la ruta
+  </a>
+
+  <section class="card mt-3 p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="chip chip-brand">Nivel {{ lesson.order_index }}</span>
+      <span class="chip" style="background: #f1f5f9; color: var(--muted)">{{ lesson.type }}</span>
+      {% if completed %}
+        <span class="chip chip-done"><i class="fa-solid fa-check" aria-hidden="true"></i> Completado</span>
+      {% endif %}
+    </div>
+
+    <h1 class="font-display mt-3 text-[26px] font-extrabold leading-tight" style="color: var(--ink)">{{ lesson.title }}</h1>
+    <p class="mt-1.5 text-xs font-semibold leading-relaxed" style="color: var(--muted)">{{ lesson.description }}</p>
+
+    <div class="mt-5 rounded-2xl p-4" style="background: color-mix(in srgb, var(--soft) 58%, #fff); border: 2px solid color-mix(in srgb, var(--brand) 18%, #fff);">
+      <p class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em]" style="color: var(--brand-dark)">
+        <i class="fa-solid fa-bullseye" aria-hidden="true"></i> Reto
+      </p>
+      <p class="font-display mt-2 text-[15px] font-bold leading-snug" style="color: var(--ink)">{{ challenge.instruction }}</p>
+    </div>
+
+    <div class="mt-5">
+      <label for="answer" class="mb-2 block text-xs font-extrabold" style="color: var(--ink)">Tu respuesta</label>
+      <textarea
+        id="answer"
+        rows="6"
+        maxlength="4000"
+        {% if locked %}disabled{% endif %}
+        placeholder="{{ challenge.placeholder }}"
+        class="field"
+      ></textarea>
+    </div>
+
+    {% if locked %}
+      <div class="mt-4 rounded-2xl px-4 py-3 text-xs font-bold" style="background: #fffbeb; border: 2px solid #fde68a; color: #92400e">
+        <i class="fa-solid fa-lock mr-2" aria-hidden="true"></i> Completa el nivel anterior para desbloquear este reto.
+      </div>
+    {% endif %}
+
+    <button
+      id="check-btn"
+      type="button"
+      {% if locked %}disabled{% endif %}
+      class="btn btn-primary mt-5 w-full"
+    >
+      <span id="btn-label">Comprobar respuesta</span>
+      <i class="fa-solid fa-arrow-right text-sm" aria-hidden="true"></i>
+    </button>
+    <p id="check-hint" class="mt-2 text-center text-[10px] font-bold" style="color: var(--muted)">Ctrl + Enter para comprobar · +10 XP al acertar</p>
+
+    <div id="feedback" class="mt-5 hidden rounded-2xl border-2 p-4 text-xs font-semibold leading-relaxed" role="status" aria-live="polite"></div>
+    <a id="next-link" href="#" class="btn btn-primary mt-3 hidden w-full"></a>
+  </section>
+
+  <div class="mt-3 grid grid-cols-2 gap-3">
+    <div class="card p-4">
+      <p class="text-[10px] font-extrabold uppercase tracking-wider" style="color: #b45309">
+        <i class="fa-solid fa-lightbulb mr-1" aria-hidden="true"></i> Pista
+      </p>
+      <p class="mt-2 text-[11px] font-semibold leading-relaxed" style="color: var(--muted)">{{ challenge.hint }}</p>
+    </div>
+    <div class="card p-4">
+      <p class="text-[10px] font-extrabold uppercase tracking-wider" style="color: #be123c">
+        <i class="fa-solid fa-heart mr-1" aria-hidden="true"></i> Recompensa
+      </p>
+      <p class="mt-2 text-[11px] font-semibold leading-relaxed" style="color: var(--muted)">
+        <span class="font-display font-extrabold" style="color: var(--ink)">+10 XP</span> y siguiente nivel desbloqueado.
+      </p>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const lessonId = {{ lesson.id | tojson }};
+    const minLength = {{ challenge.min_length | tojson }};
+
+    const textarea = document.getElementById("answer");
+    const button = document.getElementById("check-btn");
+    const label = document.getElementById("btn-label");
+    const feedback = document.getElementById("feedback");
+    const nextLink = document.getElementById("next-link");
+    const hint = document.getElementById("check-hint");
+    const xpDisplay = document.getElementById("xp-display");
+    const livesDisplay = document.getElementById("lives-display");
+
+    function showFeedback(type, message) {
+      feedback.className = "mt-5 rounded-2xl border-2 p-4 text-xs font-semibold leading-relaxed animate-pop " +
+        (type === "success" ? "feedback-success" : "feedback-error");
+      feedback.innerHTML = type === "success"
+        ? '<i class="fa-solid fa-circle-check mr-2" aria-hidden="true"></i>'
+        : '<i class="fa-solid fa-circle-xmark mr-2" aria-hidden="true"></i>';
+      feedback.appendChild(document.createTextNode(message));
+    }
+
+    function updateHeader(data) {
+      if (typeof data.xp_total === "number") xpDisplay.textContent = String(data.xp_total);
+      if (typeof data.lives === "number") livesDisplay.textContent = String(data.lives);
+    }
+
+    button.addEventListener("click", async function () {
+      const answer = textarea.value.trim();
+
+      if (answer.length < minLength) {
+        showFeedback("error", "Escribe al menos " + minLength + " caracteres antes de comprobar.");
+        textarea.focus();
+        return;
+      }
+
+      button.disabled = true;
+      label.textContent = "Comprobando...";
+
+      try {
+        const response = await fetch("/api/validate_answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lesson_id: lessonId, answer: answer })
+        });
+        const data = await response.json();
+        updateHeader(data);
+
+        if (!response.ok || !data.success) {
+          showFeedback("error", data.message || "No se pudo validar la respuesta.");
+          return;
+        }
+
+        showFeedback("success", data.message);
+
+        // La lección ya está resuelta: se oculta el formulario para que el
+        // siguiente paso sea el botón de avance, no reenviar la respuesta.
+        button.classList.add("hidden");
+        hint.classList.add("hidden");
+        textarea.disabled = true;
+
+        if (data.next_lesson_id) {
+          nextLink.href = "/lesson/" + data.next_lesson_id;
+          nextLink.textContent = "Siguiente nivel →";
+          nextLink.classList.remove("hidden");
+          nextLink.classList.add("inline-flex");
+          nextLink.focus();
+        } else {
+          showFeedback("success", data.message + " ¡Ruta completada!");
+        }
+      } catch (error) {
+        showFeedback("error", "No se pudo conectar con el servidor. Inténtalo de nuevo.");
+      } finally {
+        button.disabled = false;
+        label.textContent = "Comprobar respuesta";
+      }
+    });
+
+    textarea.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        button.click();
+      }
+    });
+  })();
+</script>
+{% endblock %}

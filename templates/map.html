@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+{% set mt = mentor_theme %}
+{% set palette = mt.palette %}
+<html
+  lang="es"
+  style="--brand: {{ palette.primary }}; --brand-dark: {{ palette.dark }}; --accent: {{ palette.accent }}; --bg: {{ palette.bg }}; --soft: {{ palette.soft }}; --ink: {{ palette.ink }}; --muted: {{ palette.muted }}; --line: {{ palette.line }};"
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="{{ palette.primary }}" />
+  <title>{{ mt.app_name }} · Tu ruta de IA</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body { font-family: "Nunito", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    .font-display { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; }
+
+    /* Fondo temático por mascota: cada ruta tiene su propio paisaje. */
+    .route-scene {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: .78;
+      animation: habitatDrift 22s ease-in-out infinite;
+      will-change: transform;
+    }
+    @keyframes habitatDrift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(0, -10px, 0) scale(1.025); }
+    }
+    .route-milo {
+      background:
+        radial-gradient(circle at 18% 24%, color-mix(in srgb, var(--accent) 24%, transparent) 0 7px, transparent 8px),
+        radial-gradient(circle at 76% 18%, color-mix(in srgb, var(--brand) 20%, transparent) 0 6px, transparent 7px),
+        radial-gradient(circle at 42% 72%, color-mix(in srgb, var(--accent) 16%, transparent) 0 5px, transparent 6px),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 13%, var(--bg)) 0%, var(--bg) 46%, color-mix(in srgb, var(--brand) 9%, var(--bg)) 100%);
+    }
+    .route-luna {
+      background:
+        repeating-linear-gradient(100deg, transparent 0 18px, color-mix(in srgb, var(--brand) 11%, transparent) 18px 20px),
+        radial-gradient(ellipse at 24% 78%, color-mix(in srgb, var(--accent) 16%, transparent) 0 18%, transparent 34%),
+        radial-gradient(ellipse at 76% 82%, color-mix(in srgb, var(--brand) 12%, transparent) 0 22%, transparent 38%),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--bg)) 0%, var(--bg) 52%, color-mix(in srgb, var(--brand) 8%, var(--bg)) 100%);
+    }
+    .route-bea {
+      background:
+        repeating-linear-gradient(30deg, color-mix(in srgb, var(--accent) 13%, transparent) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(150deg, color-mix(in srgb, var(--brand) 11%, transparent) 0 1px, transparent 1px 18px),
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 10%, transparent) 0 34%, transparent 52%),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--bg)) 0%, var(--bg) 100%);
+    }
+    .route-bao {
+      background:
+        repeating-linear-gradient(90deg, transparent 0 26px, color-mix(in srgb, var(--brand) 12%, transparent) 26px 28px, transparent 28px 52px),
+        repeating-linear-gradient(90deg, transparent 0 13px, color-mix(in srgb, var(--accent) 9%, transparent) 13px 14px, transparent 14px 26px),
+        radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--brand) 10%, transparent) 0 30%, transparent 48%),
+        linear-gradient(180deg, color-mix(in srgb, var(--brand) 10%, var(--bg)) 0%, var(--bg) 100%);
+    }
+    .route-kira {
+      background:
+        radial-gradient(ellipse at 22% 82%, color-mix(in srgb, var(--accent) 18%, transparent) 0 24%, transparent 40%),
+        radial-gradient(ellipse at 74% 88%, color-mix(in srgb, var(--brand) 14%, transparent) 0 30%, transparent 46%),
+        radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--accent) 8%, transparent) 0 42%, transparent 58%),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--bg)) 0%, var(--bg) 58%, color-mix(in srgb, var(--brand) 7%, var(--bg)) 100%);
+    }
+    .route-oli {
+      background:
+        repeating-radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--brand) 12%, transparent) 0 20px, transparent 22px 40px),
+        repeating-radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent) 0 18px, transparent 20px 36px),
+        radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--brand) 7%, transparent) 0 45%, transparent 62%),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, var(--bg)) 0%, var(--bg) 50%, color-mix(in srgb, var(--brand) 10%, var(--bg)) 100%);
+    }
+    .route-eri {
+      background:
+        radial-gradient(circle at 16% 22%, color-mix(in srgb, var(--accent) 17%, transparent) 0 9px, transparent 11px),
+        radial-gradient(circle at 82% 30%, color-mix(in srgb, var(--brand) 13%, transparent) 0 7px, transparent 9px),
+        radial-gradient(circle at 34% 76%, color-mix(in srgb, var(--accent) 12%, transparent) 0 11px, transparent 13px),
+        radial-gradient(circle at 72% 68%, color-mix(in srgb, var(--brand) 10%, transparent) 0 8px, transparent 10px),
+        linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--bg)) 0%, var(--bg) 56%, color-mix(in srgb, var(--brand) 8%, var(--bg)) 100%);
+    }
+
+    @keyframes blink { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(1.12); } }
+    .animate-blink { animation: blink 1.5s ease-in-out infinite; }
+
+    @keyframes idle { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.035); } }
+    .animate-idle { animation: idle 2.4s ease-in-out infinite; transform-origin: 50% 85%; }
+
+    @keyframes halo { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); }
+                      70% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--brand) 0%, transparent); }
+                      100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 0%, transparent); } }
+    .node-current { animation: halo 2.2s ease-out infinite; }
+
+    @keyframes drift { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-10px,0); } }
+    .drift { animation: drift 5s ease-in-out infinite; }
+
+    .ring-track { stroke: color-mix(in srgb, var(--ink) 12%, white); }
+    .ring-fill { stroke: var(--brand); transition: stroke-dashoffset 1s ease; }
+
+    .btn-3d { border-bottom-width: 4px; transition: transform .08s ease, border-bottom-width .08s ease; }
+    .btn-3d:active { transform: translateY(3px); border-bottom-width: 0; }
+
+    .node-3d { box-shadow: 0 8px 0 0 rgba(0,0,0,.16), 0 12px 20px -8px rgba(0,0,0,.35); }
+    .node-3d:active { box-shadow: 0 3px 0 0 rgba(0,0,0,.16); }
+
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-blink, .animate-idle, .node-current, .drift, .route-scene { animation: none !important; }
+      .ring-fill { transition: none; }
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+  <div class="relative mx-auto flex min-h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-[2.5rem] sm:border sm:border-white/70 sm:shadow-2xl">
+
+    {# Fondo temático del hábitat de la mascota activa #}
+    <div class="pointer-events-none absolute inset-0 -z-10 route-scene route-{{ mt.key }}" aria-hidden="true"></div>
+
+    {# ===================== HUD ===================== #}
+    <header class="sticky top-0 z-40 border-b border-white/40 backdrop-blur-xl" style="background: color-mix(in srgb, var(--bg) 82%, white);">
+      <div class="flex items-center justify-between gap-2 px-4 py-3">
+        <a href="/map" class="flex min-w-0 items-center gap-2.5 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]" aria-label="{{ mt.app_name }}, tu ruta">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br {{ mt.gradient }} text-2xl ring-2 ring-white shadow-md" aria-hidden="true">{{ mt.emoji }}</span>
+          <span class="min-w-0 leading-tight">
+            <span class="font-display block truncate text-[17px] font-extrabold tracking-tight" style="color: var(--ink);">{{ mt.app_name }}</span>
+            <span class="block truncate text-[10px] font-extrabold uppercase tracking-[0.13em]" style="color: var(--muted);">Nivel {{ level.level }} · {{ level.title }}</span>
+          </span>
+        </a>
+
+        <div class="flex shrink-0 items-center gap-1.5">
+          <div class="flex items-center gap-1.5 rounded-full border-2 border-orange-200 bg-white px-2.5 py-1.5 text-[13px] font-extrabold text-orange-500 shadow-sm" title="Racha de días">
+            <i class="fa-solid fa-fire animate-blink" style="color:#F97316" aria-hidden="true"></i>
+            <span id="streak-display">{{ user.streak_days }}</span>
+          </div>
+          <div class="flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1.5 text-[13px] font-extrabold shadow-sm" style="border-color: var(--line); color: var(--brand-dark); background:#fff;" title="Experiencia">
+            <i class="fa-solid fa-bolt" style="color: var(--brand);" aria-hidden="true"></i>
+            <span id="xp-display">{{ user.xp_points }}</span>
+          </div>
+          <div class="flex items-center gap-1.5 rounded-full border-2 border-rose-200 bg-white px-2.5 py-1.5 text-[13px] font-extrabold text-rose-500 shadow-sm" title="Corazones">
+            <i class="fa-solid fa-heart" style="color:#F43F5E" aria-hidden="true"></i>
+            <span id="hearts-display">{{ user.hearts }}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="scrollbar-hide flex-1 overflow-y-auto px-4 pb-48 pt-4">
+
+      {# ===================== TARJETA DE PROGRESO ===================== #}
+      <section class="rounded-3xl bg-white p-4 shadow-lg ring-1 ring-black/5" aria-label="Tu progreso">
+        <div class="flex items-center gap-4">
+          {# Anillo de progreso #}
+          <div class="relative h-[104px] w-[104px] shrink-0">
+            {% set circumference = 326.73 %}
+            {% set offset = (circumference * (1 - (stats.progress_percent / 100))) | round(2) %}
+            <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" role="img" aria-label="{{ stats.progress_percent }}% del mapa completado">
+              <circle cx="60" cy="60" r="52" fill="none" stroke-width="12" class="ring-track"></circle>
+              <circle cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round"
+                      class="ring-fill" stroke-dasharray="{{ circumference }}" stroke-dashoffset="{{ offset }}"></circle>
+            </svg>
+            <div class="absolute inset-0 grid place-items-center text-center">
+              <div>
+                <p class="font-display text-[24px] font-extrabold leading-none" style="color: var(--brand-dark);">{{ stats.progress_percent }}%</p>
+                <p class="mt-0.5 text-[9px] font-extrabold uppercase tracking-wider" style="color: var(--muted);">del mapa</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-extrabold uppercase tracking-[0.18em]" style="color: var(--brand);">Tu aventura con {{ mt.name }}</p>
+            <h1 class="font-display mt-0.5 text-[21px] font-extrabold leading-tight" style="color: var(--ink);">
+              {% if stats.completed_count >= stats.total_lessons and stats.total_lessons > 0 %}
+                ¡Mapa completado!
+              {% else %}
+                Sigue tu ruta
+              {% endif %}
+            </h1>
+            <p class="mt-1 text-[11.5px] font-semibold" style="color: var(--muted);">
+              {{ stats.completed_count }}/{{ stats.total_lessons }} niveles · {{ stats.total_challenges }} retos
+            </p>
+          </div>
+        </div>
+
+        {# Métricas reales #}
+        <div class="mt-4 grid grid-cols-3 gap-2">
+          <div class="rounded-2xl px-2 py-2.5 text-center" style="background: var(--soft);">
+            <p class="font-display text-[17px] font-extrabold leading-none" style="color: var(--brand-dark);">{{ stats.accuracy }}%</p>
+            <p class="mt-1 text-[9px] font-extrabold uppercase tracking-wide" style="color: var(--muted);">Precisión</p>
+          </div>
+          <div class="rounded-2xl px-2 py-2.5 text-center" style="background: var(--soft);">
+            <p class="font-display text-[17px] font-extrabold leading-none" style="color: var(--brand-dark);">{{ stats.total_xp }}</p>
+            <p class="mt-1 text-[9px] font-extrabold uppercase tracking-wide" style="color: var(--muted);">XP total</p>
+          </div>
+          <div class="rounded-2xl px-2 py-2.5 text-center" style="background: var(--soft);">
+            <p class="font-display text-[17px] font-extrabold leading-none" style="color: var(--brand-dark);">{{ stats.avg_xp }}</p>
+            <p class="mt-1 text-[9px] font-extrabold uppercase tracking-wide" style="color: var(--muted);">Media XP</p>
+          </div>
+        </div>
+
+        {# CTA principal #}
+        {% if not can_play %}
+          <div class="mt-3 rounded-2xl border-2 border-rose-200 bg-rose-50 px-3 py-2.5 text-center">
+            <p class="text-[12px] font-extrabold text-rose-600">Sin corazones. Espera a que se recarguen.</p>
+            <button id="refill-btn" type="button" class="btn-3d mt-2 w-full rounded-2xl border-rose-700 bg-rose-500 px-4 py-2.5 text-[13px] font-extrabold uppercase tracking-wide text-white">
+              Recargar corazones
+            </button>
+          </div>
+        {% elif current_challenge_id %}
+          <a href="/challenge/{{ current_challenge_id }}"
+             class="btn-3d mt-3 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-[15px] font-extrabold uppercase tracking-wide text-white shadow-lg"
+             style="background: var(--brand); border-color: var(--brand-dark);">
+            <i class="fa-solid fa-play" aria-hidden="true"></i>
+            Continuar donde lo dejaste
+          </a>
+        {% endif %}
+      </section>
+
+      {# ===================== MUNDOS ===================== #}
+      {% set unit_styles = {
+        'amber':  {'soft':'#FEF3C7', 'ink':'#92400E', 'node':'#F59E0B', 'dark':'#B45309'},
+        'orange': {'soft':'#FFEDD5', 'ink':'#9A3412', 'node':'#F97316', 'dark':'#C2410C'},
+        'violet': {'soft':'#EDE9FE', 'ink':'#6D28D9', 'node':'#8B5CF6', 'dark':'#6D28D9'},
+        'sky':    {'soft':'#E0F2FE', 'ink':'#0369A1', 'node':'#0EA5E9', 'dark':'#0369A1'},
+        'emerald':{'soft':'#D1FAE5', 'ink':'#047857', 'node':'#10B981', 'dark':'#047857'},
+        'rose':   {'soft':'#FFE4E6', 'ink':'#BE123C', 'node':'#F43F5E', 'dark':'#BE123C'}
+      } %}
+      {% set default_style = {'soft':'#F1F5F9', 'ink':'#334155', 'node':'#64748B', 'dark':'#334155'} %}
+
+      {% for unit in units %}
+        {% set style = unit_styles.get(unit.color, default_style) %}
+        <section class="mt-6" aria-label="{{ unit.name }}">
+          <div class="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-black/5">
+            <div class="flex items-center gap-2.5">
+              <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl ring-2 ring-white shadow" style="background: {{ style.soft }};" aria-hidden="true">
+                {{ unit.pet_emoji }}
+              </span>
+              <div class="min-w-0 flex-1">
+                <h2 class="font-display truncate text-[15px] font-extrabold" style="color: var(--ink);">{{ unit.name }}</h2>
+                <p class="truncate text-[10px] font-bold" style="color: var(--muted);">{{ unit.subtitle }} · {{ unit.mentor.name }}</p>
+              </div>
+              <span class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold" style="background: {{ style.soft }}; color: {{ style.ink }};">
+                {{ unit.done }}/{{ unit.total }}
+              </span>
+            </div>
+            <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full" style="background: {{ style.soft }};" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ unit.progress_percent }}" aria-label="Progreso de {{ unit.name }}">
+              <div class="h-full rounded-full transition-all duration-700" style="width: {{ unit.progress_percent }}%; background: {{ style.node }};"></div>
+            </div>
+          </div>
+
+          {# Camino serpenteante #}
+          <div class="relative mt-4 flex flex-col items-center gap-7">
+            {# Línea guía punteada #}
+            <div class="pointer-events-none absolute inset-y-2 left-1/2 -z-0 w-1 -translate-x-1/2 rounded-full opacity-30" style="background: repeating-linear-gradient(to bottom, {{ style.node }} 0 10px, transparent 10px 20px);" aria-hidden="true"></div>
+
+            {% for lesson in unit.lessons %}
+              {% if loop.index0 % 3 == 0 %}{% set side = 'translate-x-0' %}
+              {% elif loop.index0 % 3 == 1 %}{% set side = 'translate-x-20' %}
+              {% else %}{% set side = '-translate-x-20' %}{% endif %}
+
+              {% set is_current = (lesson.id == current_lesson_id and not lesson.done) %}
+              {% set href = '/challenge/' ~ (lesson.first_challenge_id or lesson.id) %}
+
+              <div class="node-item relative z-10 {{ side }}" data-node>
+                {% if lesson.locked %}
+                  <div class="grid h-[76px] w-[76px] cursor-not-allowed place-items-center rounded-full border-b-4 border-slate-300 bg-slate-200 text-slate-400 opacity-60 grayscale"
+                       aria-disabled="true" aria-label="Nivel {{ lesson.level_number }} bloqueado: {{ lesson.title }}" title="{{ lesson.title }} · Bloqueado">
+                    <i class="fa-solid fa-lock text-xl" aria-hidden="true"></i>
+                  </div>
+                {% else %}
+                  <a href="{{ href }}"
+                     class="node-3d relative grid h-[76px] w-[76px] place-items-center rounded-full border-b-4 text-2xl font-extrabold transition-transform hover:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--brand)] {% if is_current %}node-current{% endif %} {% if lesson.done %}text-white{% elif lesson.locked %}text-slate-400{% else %}text-slate-500{% endif %}"
+                     style="background: {% if lesson.done %}{{ style.node }}{% elif lesson.locked %}#e2e8f0{% else %}#ffffff{% endif %}; border-color: {% if lesson.locked %}#cbd5e1{% else %}{{ style.dark }}{% endif %};"
+                     aria-label="Nivel {{ lesson.level_number }}: {{ lesson.title }}{% if lesson.done %} (completado){% elif lesson.locked %} (bloqueado){% else %} (pendiente){% endif %}"
+                     title="{{ lesson.title }}"
+                     {% if is_current %}aria-current="step"{% endif %}>
+                    {% if lesson.done %}
+                      <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    {% elif lesson.locked %}
+                      <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                    {% else %}
+                      <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    {% endif %}
+                  </a>
+
+                  {% if is_current %}
+                    <span class="absolute -top-3 right-0 text-lg" aria-hidden="true">👑</span>
+                    <span class="absolute -bottom-2 -right-2 grid h-9 w-9 animate-idle place-items-center rounded-full bg-white text-lg ring-2 shadow"
+                          style="--tw-ring-color: {{ style.node }};" data-mentor-idle aria-hidden="true">
+                      {{ unit.pet_emoji }}
+                    </span>
+                  {% endif %}
+                {% endif %}
+
+                <div class="mt-2 w-[9.5rem] text-center">
+                  <p class="truncate text-[11.5px] font-extrabold {% if lesson.locked %}text-slate-400{% endif %}" style="{% if not lesson.locked %}color: var(--ink);{% endif %}">{{ lesson.title }}</p>
+                  <p class="mt-0.5 text-[9px] font-extrabold uppercase tracking-wide {% if lesson.locked %}text-slate-400{% endif %}" style="{% if not lesson.locked %}color: {{ style.ink }};{% endif %}">
+                    {{ lesson.difficulty }} · {{ lesson.challenge_count }} retos
+                  </p>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+
+      <p class="mt-8 text-center text-[10px] font-bold" style="color: var(--muted);">
+        {{ mt.tagline }}
+      </p>
+    </main>
+
+    {# ===================== MENTOR FLOTANTE ===================== #}
+    <aside class="fixed inset-x-0 bottom-20 z-30 mx-auto w-full max-w-[480px] px-3" aria-live="polite" aria-label="Mentor {{ mt.name }}">
+      <div class="flex items-end justify-end gap-2">
+        <div class="max-w-[80%] rounded-2xl bg-white px-3.5 py-2.5 text-[12px] font-semibold leading-snug shadow-lg ring-1 ring-black/5" style="color: var(--ink);">
+          {{ mentor_reaction.message }}
+        </div>
+        <div class="animate-idle grid h-13 w-13 shrink-0 place-items-center rounded-2xl bg-gradient-to-br {{ mt.gradient }} text-2xl ring-2 ring-white shadow-lg" style="width:3.25rem;height:3.25rem;" data-mentor-idle aria-hidden="true">{{ mt.emoji }}</div>
+      </div>
+    </aside>
+
+    {# ===================== NAV ===================== #}
+    <nav class="fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-white/60 bg-white/95 backdrop-blur-xl sm:bottom-4 sm:rounded-b-[2.5rem]" aria-label="Navegación principal">
+      <div class="grid grid-cols-4 px-2 pt-1.5">
+        <a href="/map" aria-current="page" class="nav-item flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[9.5px] font-extrabold uppercase tracking-wide" style="color: var(--brand-dark);">
+          <span class="grid h-8 w-8 place-items-center rounded-xl text-[15px] text-white" style="background: var(--brand);"><i class="fa-solid fa-route" aria-hidden="true"></i></span>
+          Ruta
+        </a>
+        <a href="/levels" class="nav-item flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[9.5px] font-extrabold uppercase tracking-wide text-slate-400 hover:text-slate-600">
+          <span class="grid h-8 w-8 place-items-center rounded-xl text-[15px]"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+          Niveles
+        </a>
+        <a href="/characters" class="nav-item flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[9.5px] font-extrabold uppercase tracking-wide text-slate-400 hover:text-slate-600">
+          <span class="grid h-8 w-8 place-items-center rounded-xl text-[15px]"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>
+          Mentor
+        </a>
+        <a href="/profile" class="nav-item flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[9.5px] font-extrabold uppercase tracking-wide text-slate-400 hover:text-slate-600">
+          <span class="grid h-8 w-8 place-items-center rounded-xl text-[15px]"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+          Perfil
+        </a>
+      </div>
+      <div class="h-[env(safe-area-inset-bottom)]"></div>
+    </nav>
+  </div>
+
+  <script src="/static/js/juice.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var gsap = window.gsap;
+    var J = window.Juice || {};
+
+    if (J.mentorIdle) {
+      var m = document.getElementById("map-mentor") || document.querySelector("[data-mentor-idle]");
+      if (m) J.mentorIdle(m);
+    }
+
+    if (gsap && !REDUCED) {
+      var nodes = document.querySelectorAll("[data-node]");
+      if (nodes.length) {
+        gsap.from(nodes, { opacity: 0, y: 22, duration: .45, stagger: .06, ease: "power2.out" });
+      }
+    }
+
+    var refill = document.getElementById("refill-btn");
+    if (refill) {
+      refill.addEventListener("click", async function () {
+        refill.disabled = true;
+        try {
+          var res = await fetch("/api/refill_hearts", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+          var data = await res.json();
+          if (data.hearts_left !== undefined) {
+            var hearts = document.getElementById("hearts-display");
+            if (hearts) hearts.textContent = data.hearts_left;
+          }
+          window.location.reload();
+        } catch (err) {
+          refill.disabled = false;
+        }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

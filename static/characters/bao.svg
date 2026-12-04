@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bao, panda guardián de seguridad">
+  <defs>
+    <radialGradient id="baoBg" cx="34%" cy="22%" r="82%">
+      <stop offset="0" stop-color="#F3E8FF"/>
+      <stop offset="1" stop-color="#C4B5FD"/>
+    </radialGradient>
+    <linearGradient id="baoWhite" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E5E7EB"/>
+    </linearGradient>
+    <filter id="baoShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#4C1D95" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <circle cx="256" cy="256" r="244" fill="url(#baoBg)"/>
+  <circle cx="256" cy="256" r="244" fill="none" stroke="#fff" stroke-width="12"/>
+  <g filter="url(#baoShadow)">
+    <ellipse cx="256" cy="352" rx="112" ry="112" fill="#1F2937"/>
+    <ellipse cx="256" cy="372" rx="66" ry="78" fill="url(#baoWhite)"/>
+    <ellipse cx="200" cy="446" rx="42" ry="22" fill="#1F2937"/>
+    <ellipse cx="312" cy="446" rx="42" ry="22" fill="#1F2937"/>
+    <circle cx="174" cy="178" r="40" fill="#1F2937"/>
+    <circle cx="338" cy="178" r="40" fill="#1F2937"/>
+    <circle cx="256" cy="224" r="106" fill="url(#baoWhite)"/>
+    <ellipse cx="214" cy="222" rx="30" ry="38" transform="rotate(-18 214 222)" fill="#1F2937"/>
+    <ellipse cx="298" cy="222" rx="30" ry="38" transform="rotate(18 298 222)" fill="#1F2937"/>
+    <circle cx="218" cy="222" r="10" fill="#fff"/>
+    <circle cx="294" cy="222" r="10" fill="#fff"/>
+    <circle cx="221" cy="219" r="3" fill="#1F2937"/>
+    <circle cx="297" cy="219" r="3" fill="#1F2937"/>
+    <circle cx="184" cy="258" r="14" fill="#FDA4AF" opacity=".55"/>
+    <circle cx="328" cy="258" r="14" fill="#FDA4AF" opacity=".55"/>
+    <path d="M245 250h22l-11 11z" fill="#1F2937"/>
+    <path d="M256 261c0 12-10 17-20 15M256 261c0 12 10 17 20 15" fill="none" stroke="#1F2937" stroke-width="5" stroke-linecap="round"/>
+    <g transform="translate(0 4)">
+      <ellipse cx="186" cy="326" rx="30" ry="42" transform="rotate(-24 186 326)" fill="#1F2937"/>
+      <ellipse cx="326" cy="326" rx="30" ry="42" transform="rotate(24 326 326)" fill="#1F2937"/>
+      <rect x="168" y="334" width="108" height="82" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="6"/>
+      <rect x="168" y="334" width="108" height="22" rx="10" fill="#E2E8F0"/>
+      <path d="M222 350h10v54h-10zM202 370h50v14h-50z" fill="#EF4444"/>
+      <path d="M228 342v-14a8 8 0 0116 0v14" fill="none" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <path d="M358 126l8 18 18 8-18 8-8 18-8-18-18-8 18-8z" fill="#fff" opacity=".8"/>
+  </g>
+</svg>
